@@ -1,0 +1,81 @@
+{
+  "dashboard": {
+    "route": "/",
+    "title": "Dashboard",
+    "description": "EnginePulse is a browser-based engine and electrical test suite for ships: commissioning, generator load tests, switchboard tests, sea trials and sign-off.",
+    "vendors": []
+  },
+  "commissioning": {
+    "route": "/commissioning/",
+    "title": "Commissioning",
+    "description": "Record the full engine commissioning sequence in EnginePulse: pre-start inspection, safety trips, alarm tests, first fire, no-load parameters and result.",
+    "vendors": [
+      "xlsx.full.min.js"
+    ]
+  },
+  "dgtest": {
+    "route": "/dg-test/",
+    "title": "D.G. Load Test",
+    "description": "Diesel generator load test record for ships: step loads, voltage and frequency regulation, parallel operation, governor test and insulation resistance.",
+    "vendors": [
+      "chart.umd.min.js",
+      "xlsx.full.min.js"
+    ]
+  },
+  "emergencyGen": {
+    "route": "/emergency-generator/",
+    "title": "Emergency Generator Test",
+    "description": "Emergency generator test record to SOLAS II-1/42: automatic start on blackout, supply to essential services within 45 seconds, and generator particulars.",
+    "vendors": [
+      "xlsx.full.min.js"
+    ]
+  },
+  "switchboard": {
+    "route": "/switchboard/",
+    "title": "Main Switchboard Test",
+    "description": "Main switchboard acceptance test record: bus-tie, dead bus energisation, preferential trip, shore connection and protection relay tests for ships.",
+    "vendors": [
+      "xlsx.full.min.js"
+    ]
+  },
+  "seatrial": {
+    "route": "/sea-trial/",
+    "title": "Sea Trial",
+    "description": "Sea trial record sheet in EnginePulse: log engine and electrical readings during the trial and include them in the signed PDF trial report.",
+    "vendors": [
+      "xlsx.full.min.js"
+    ]
+  },
+  "longtrial": {
+    "route": "/long-trial/",
+    "title": "Long Trial",
+    "description": "Long trial and endurance run record in EnginePulse: log engine readings over the run and include them in the combined ship trial report.",
+    "vendors": [
+      "chart.umd.min.js",
+      "xlsx.full.min.js"
+    ]
+  },
+  "predictive": {
+    "route": "/predictive/",
+    "title": "Predictive",
+    "description": "Predictive analysis and forecasting in EnginePulse: review trends from recorded engine and generator test data to spot problems before they grow.",
+    "vendors": [
+      "chart.umd.min.js",
+      "xlsx.full.min.js"
+    ]
+  },
+  "signoff": {
+    "route": "/sign-off/",
+    "title": "Surveyor Sign-off",
+    "description": "Surveyor sign-off in EnginePulse: select the completed tests, draw a signature and generate a signed PDF certificate or a full combined trial report.",
+    "vendors": [
+      "jspdf.umd.min.js"
+    ]
+  },
+  "guide": {
+    "route": "/guide/",
+    "title": "User Guide",
+    "description": "EnginePulse user guide: project setup, each test module from commissioning to sea trial, surveyor sign-off, data backup and offline use, step by step.",
+    "vendors": []
+  }
+}

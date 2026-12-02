@@ -1,0 +1,235 @@
+<div class="page-header">
+    <h1 class="page-title"><i data-ic="ship"></i> Sea Trial</h1>
+    <div class="page-sub">Speed trial · Crash stop · Maneuvering · Performance table · Fuel consumption</div>
+  </div>
+<!--EP-HELP-->
+
+  <div id="vessel-strip"></div>
+
+  <!-- Trial Conditions -->
+  <div class="section">
+    <div class="section-title">A. Trial Conditions</div>
+    <div class="card">
+      <div class="form-row col-4">
+        <div class="form-group"><label>Trial Date</label><input type="date" id="st-date"/></div>
+        <div class="form-group"><label>Trial Area / Location</label><input type="text" id="st-location" placeholder="Measured mile / open sea"/></div>
+        <div class="form-group"><label>Trial Start Time</label><input type="time" id="st-start"/></div>
+        <div class="form-group"><label>Trial End Time</label><input type="time" id="st-end"/></div>
+      </div>
+      <div class="form-row col-4">
+        <div class="form-group"><label>Displacement (tonnes)</label><input type="number" id="st-displacement" placeholder="5000"/></div>
+        <div class="form-group"><label>Mean Draught (m)</label><input type="number" id="st-draught" step="0.01" placeholder="5.50"/></div>
+        <div class="form-group"><label>Trim (m)</label><input type="number" id="st-trim" step="0.01" placeholder="0.00"/></div>
+        <div class="form-group"><label>Water Depth (m)</label><input type="number" id="st-depth" placeholder="100"/></div>
+      </div>
+      <div class="form-row col-4">
+        <div class="form-group"><label>Wind Speed (knots)</label><input type="number" id="st-wind" placeholder="5"/></div>
+        <div class="form-group"><label>Wind Direction</label><input type="text" id="st-winddir" placeholder="N / NE / 045°"/></div>
+        <div class="form-group"><label>Sea State (Beaufort)</label><select id="st-sea"><option>0 — Calm</option><option>1 — Light air</option><option>2 — Light breeze</option><option>3 — Gentle breeze</option><option>4 — Moderate breeze</option><option>5 — Fresh breeze</option></select></div>
+        <div class="form-group"><label>Current (knots)</label><input type="number" id="st-current" step="0.1" placeholder="0.5"/></div>
+      </div>
+      <div class="form-row col-3">
+        <div class="form-group"><label>Seawater Temp (°C)</label><input type="number" id="st-swtemp" placeholder="28"/></div>
+        <div class="form-group"><label>Ambient Air Temp (°C)</label><input type="number" id="st-airtemp" placeholder="32"/></div>
+        <div class="form-group"><label>Barometric Pressure (mbar)</label><input type="number" id="st-baro" placeholder="1013"/></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Speed Trial -->
+  <div class="section">
+    <div class="section-title">B. Speed Trial — Measured Mile</div>
+    <div class="callout">Mean speed is auto-calculated from multiple runs. Minimum 4 runs (2 each direction) required for a valid trial.</div>
+    <div class="card" style="padding:0">
+      <div class="table-wrap">
+        <table id="speed-table">
+          <thead>
+            <tr>
+              <th>Run</th><th>Direction</th><th>Time (mm:ss)</th><th>Distance (NM)</th>
+              <th>Speed (kn)*</th><th>RPM</th><th>Power (kW)</th><th>Remarks</th>
+            </tr>
+          </thead>
+          <tbody id="speed-body"></tbody>
+        </table>
+      </div>
+    </div>
+    <div style="display:flex;gap:12px;margin-top:10px;flex-wrap:wrap">
+      <div class="stat-tile" style="flex:1;min-width:120px"><div class="stat-label">Mean Speed</div><div class="stat-value" id="mean-speed">—</div><div class="stat-sub">knots</div></div>
+      <div class="stat-tile" style="flex:1;min-width:120px"><div class="stat-label">Contract Speed</div><input type="number" id="contract-speed" placeholder="14.0" step="0.1" style="margin-top:4px;font-size:18px;font-weight:700"/></div>
+      <div class="stat-tile" style="flex:1;min-width:120px"><div class="stat-label">Speed Result</div><div class="stat-value" id="speed-result">—</div></div>
+    </div>
+  </div>
+
+  <!-- Performance Table -->
+  <div class="section">
+    <div class="section-title">C. Engine Performance Table (at each RPM step)</div>
+    <div class="callout">Record parameters at each RPM step during the endurance run. Cylinder exhaust temps are averaged.</div>
+    <div class="card" style="padding:0">
+      <div class="table-wrap">
+        <table id="perf-table">
+          <thead>
+            <tr>
+              <th>RPM</th><th>MCR%</th><th>Power(kW)</th><th>Speed(kn)</th>
+              <th>Fuel(kg/h)</th><th>SFOC*</th>
+              <th style="color:var(--warn)">Maker SFOC*</th>
+              <th>T/C In(°C)</th><th>T/C Out(°C)</th>
+              <th>Exh Avg(°C)</th><th>Charge Air(bar)</th>
+              <th>LO Press(bar)</th><th>LO Temp(°C)</th><th>Cool Temp(°C)</th>
+              <th>Remarks</th>
+            </tr>
+          </thead>
+          <tbody id="perf-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Crash Stop -->
+  <div class="section">
+    <div class="section-title">D. Crash Stop Test</div>
+    <div class="card">
+      <div class="form-row col-4">
+        <div class="form-group"><label>Initial Speed (knots)</label><input type="number" id="cs-speed" placeholder="14.0" step="0.1"/></div>
+        <div class="form-group"><label>Initial RPM (Full Ahead)</label><input type="number" id="cs-rpm-fa" placeholder="100"/></div>
+        <div class="form-group"><label>Time to Stop (min:sec)</label><input type="text" id="cs-time" placeholder="00:00"/></div>
+        <div class="form-group"><label>Distance to Stop (ship lengths)</label><input type="number" id="cs-dist" step="0.1" placeholder="6.5"/></div>
+      </div>
+      <div class="form-row col-4">
+        <div class="form-group"><label>Max Astern RPM</label><input type="number" id="cs-rpm-as" placeholder="65"/></div>
+        <div class="form-group"><label>Max LO Temp during Stop (°C)</label><input type="number" id="cs-lotemp" placeholder="85"/></div>
+        <div class="form-group"><label>Max Exhaust Temp (°C)</label><input type="number" id="cs-exhtemp" placeholder="420"/></div>
+        <div class="form-group"><label>Result</label>
+          <div style="margin-top:6px">
+            <label style="margin-right:8px;display:inline-flex;align-items:center;gap:5px"><input type="radio" name="cs-result" value="pass"/> <span class="badge badge-pass">Pass</span></label>
+            <label style="display:inline-flex;align-items:center;gap:5px"><input type="radio" name="cs-result" value="fail"/> <span class="badge badge-fail">Fail</span></label>
+          </div>
+        </div>
+      </div>
+      <div class="form-group"><label>Remarks</label><textarea id="cs-remarks" placeholder="Observations during crash stop..."></textarea></div>
+    </div>
+  </div>
+
+  <!-- Individual Cylinder Exhaust Temps -->
+  <div class="section">
+    <div class="section-title">E. Individual Cylinder Exhaust Temperatures</div>
+    <div class="callout">Record per-cylinder exhaust temps at NCR / full load step. Max deviation from mean should not exceed maker's limit (typically ±30°C for 2-stroke).</div>
+    <div class="card">
+      <div class="form-row col-3" style="margin-bottom:10px">
+        <div class="form-group"><label>No. of Cylinders</label><select id="cyl-count"><option value="4">4</option><option value="5">5</option><option value="6" selected>6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option><option value="12">12</option></select></div>
+        <div class="form-group"><label>RPM at Reading</label><input type="number" id="cyl-rpm" placeholder="RPM"/></div>
+        <div class="form-group"><label>Maker's Max Deviation (°C)</label><input type="number" id="cyl-dev-limit" placeholder="30" value="30"/></div>
+      </div>
+      <table class="data-table" id="cyl-table">
+        <thead><tr id="cyl-header"></tr></thead>
+        <tbody><tr id="cyl-row"></tr></tbody>
+      </table>
+      <div class="form-row col-3" style="margin-top:10px">
+        <div class="form-group"><label>Mean Exhaust Temp (°C)*</label><div id="cyl-mean" style="font-size:18px;font-weight:700;color:var(--teal-br)">—</div></div>
+        <div class="form-group"><label>Max Deviation (°C)*</label><div id="cyl-maxdev">—</div></div>
+        <div class="form-group"><label>Balance Result</label><div id="cyl-result">—</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Steering Gear Test -->
+  <div class="section">
+    <div class="section-title">F. Steering Gear Test</div>
+    <div class="card">
+      <form id="steering-form">
+        <div class="form-row col-3">
+          <div class="form-group"><label>Hard-over to Hard-over Time (sec)</label><input type="number" name="stHardOver" placeholder="≤ 28 sec at NCR" step="0.1"/></div>
+          <div class="form-group"><label>Class Limit (sec)</label><div style="margin-top:6px;font-size:12px;color:var(--text-dim)">SOLAS II-1/29: ≤ 28 s from 35° one side to 30° the other</div></div>
+          <div class="form-group"><label>Hard-over Test Result</label><div id="steering-result" style="margin-top:6px">—</div></div>
+        </div>
+        <div class="form-row col-4">
+          <div class="form-group"><label>Rudder Angle: Port Full (°)</label><input type="number" name="stPortAngle" placeholder="35"/></div>
+          <div class="form-group"><label>Rudder Angle: Stbd Full (°)</label><input type="number" name="stStbdAngle" placeholder="35"/></div>
+          <div class="form-group"><label>Helm to Rudder Response (sec)</label><input type="number" name="stHelmResp" placeholder="sec" step="0.1"/></div>
+          <div class="form-group"><label>Autopilot Engaged</label><select name="stAutopilot"><option value="">—</option><option value="yes">Yes — tested</option><option value="no">No / Not fitted</option></select></div>
+        </div>
+        <div class="form-row col-3">
+          <div class="form-group"><label>Emergency Steering (local) Test</label><select name="stEmergency"><option value="">—</option><option value="pass">PASS — Operated correctly</option><option value="fail">FAIL</option><option value="na">N/A</option></select></div>
+          <div class="form-group"><label>Power Unit 1 Solo Test</label><select name="stPu1"><option value="">—</option><option value="pass">PASS</option><option value="fail">FAIL</option></select></div>
+          <div class="form-group"><label>Power Unit 2 Solo Test</label><select name="stPu2"><option value="">—</option><option value="pass">PASS</option><option value="fail">N/A</option></select></div>
+        </div>
+        <div class="form-group"><label>Steering Gear Remarks</label><textarea name="stRemarks" placeholder="Observations, hunting, response time, any issues..."></textarea></div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Vibration Measurement -->
+  <div class="section">
+    <div class="section-title">G. Vibration Measurement (ISO 6954)</div>
+    <div class="callout">Structural vibration per ISO 6954:2000. Acceptable overall weighted RMS: ≤ 4 mm/s (crew spaces) and ≤ 6 mm/s (working areas).</div>
+    <div class="card">
+      <form id="vibration-form">
+        <div class="form-row col-3">
+          <div class="form-group"><label>Measurement RPM</label><input type="number" name="vibRpm" placeholder="NCR RPM"/></div>
+          <div class="form-group"><label>Instrument / Make</label><input type="text" name="vibInstrument" placeholder="Brüel & Kjær / VM-2000"/></div>
+          <div class="form-group"><label>Measurement Date</label><input type="date" name="vibDate"/></div>
+        </div>
+        <table class="data-table" style="margin-top:10px">
+          <thead><tr><th>Location</th><th>Vertical (mm/s)</th><th>Transverse (mm/s)</th><th>Longitudinal (mm/s)</th><th>Limit (mm/s)</th><th>Result</th></tr></thead>
+          <tbody id="vib-body"></tbody>
+        </table>
+        <div class="form-group" style="margin-top:10px"><label>Vibration Remarks</label><textarea name="vibRemarks" placeholder="Any resonance, peak frequencies, locations of concern..."></textarea></div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Maneuvering -->
+  <div class="section">
+    <div class="section-title">H. Maneuvering Test</div>
+    <div class="card">
+      <div class="checklist" id="maneuver-list"></div>
+      <div class="form-row col-2" style="margin-top:14px">
+        <div class="form-group"><label>Turning Circle Diameter (m)</label><input type="number" id="tc-diameter" placeholder="450"/></div>
+        <div class="form-group"><label>Advance at 35° Rudder (ship lengths)</label><input type="number" id="tc-advance" step="0.1" placeholder="3.5"/></div>
+      </div>
+      <div class="form-group"><label>Maneuvering Remarks</label><textarea id="maneuver-remarks" placeholder="Steering response, rudder angles, time to alter course..."></textarea></div>
+    </div>
+  </div>
+
+  <!-- Fuel Consumption -->
+  <div class="section">
+    <div class="section-title">I. Fuel Consumption Trial</div>
+    <div class="card">
+      <div class="form-row col-4">
+        <div class="form-group"><label>Trial Duration (hrs)</label><input type="number" id="fc-duration" step="0.5" placeholder="4"/></div>
+        <div class="form-group"><label>Fuel Consumed (tonnes)</label><input type="number" id="fc-fuel" step="0.01" placeholder="" data-on-input="calcSFOC()"/></div>
+        <div class="form-group"><label>Average Power (kW)</label><input type="number" id="fc-power" placeholder="" data-on-input="calcSFOC()"/></div>
+        <div class="form-group"><label>SFOC (g/kWh)*</label><input type="number" id="fc-sfoc" readonly style="color:var(--teal-br);font-weight:700"/></div>
+      </div>
+      <div class="form-row col-3">
+        <div class="form-group"><label>Fuel Type</label><select id="fc-fueltype"><option>HFO</option><option>VLSFO</option><option>MGO</option><option>LNG</option></select></div>
+        <div class="form-group"><label>Fuel Density (kg/m³)</label><input type="number" id="fc-density" placeholder="991"/></div>
+        <div class="form-group"><label>Fuel Temp at Flow Meter (°C)</label><input type="number" id="fc-fueltemp" placeholder="40"/></div>
+      </div>
+      <div class="form-group"><label>Fuel Consumption Remarks</label><textarea id="fc-remarks" placeholder="Flow meter readings, any corrections applied..."></textarea></div>
+    </div>
+  </div>
+
+  <!-- Overall -->
+  <div class="section">
+    <div class="section-title">J. Overall Sea Trial Result</div>
+    <div class="card">
+      <div class="form-row col-2">
+        <div><label>Overall Result</label>
+          <div style="margin-top:6px">
+            <label style="margin-right:8px;display:inline-flex;align-items:center;gap:5px"><input type="radio" name="st-overall" value="pass"/> <span class="badge badge-pass">Satisfactory</span></label>
+            <label style="display:inline-flex;align-items:center;gap:5px"><input type="radio" name="st-overall" value="fail"/> <span class="badge badge-fail">Unsatisfactory</span></label>
+          </div>
+        </div>
+        <div class="form-group"><label>Completion Date & Time</label><input type="datetime-local" id="st-completionDt"/></div>
+      </div>
+      <div class="form-group" style="margin-top:10px"><label>Remarks / Deficiency List</label><textarea id="st-remarks" placeholder="Outstanding items, punch list, observations..."></textarea></div>
+    </div>
+  </div>
+
+  <div class="btn-row no-print">
+    <button class="btn btn-primary" data-on-click="saveST()"><i data-ic="save"></i> Save</button>
+    <button class="btn btn-outline" data-on-click="markDone()">✓ Mark Complete</button>
+    <button class="btn btn-outline" data-on-click="exportSTExcel()"><i data-ic="sheet"></i> Export Excel</button>
+    <button class="btn btn-outline" data-on-click="window.print()"><i data-ic="printer"></i> Print</button>
+    <a href="/sign-off/" class="btn btn-outline"><i data-ic="pen"></i> Go to Sign-off</a>
+  </div>

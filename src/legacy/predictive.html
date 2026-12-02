@@ -1,0 +1,102 @@
+<div class="page-header">
+    <h1 class="page-title"><i data-ic="trend"></i> Predictive & Forecasting</h1>
+    <div class="page-sub">Running hours · Maintenance schedule · Performance trends · RUL estimator · Next overhaul forecast</div>
+  </div>
+<!--EP-HELP-->
+
+  <div id="vessel-strip"></div>
+
+  <!-- Running Hours -->
+  <div class="section">
+    <div class="section-title">A. Running Hours Log</div>
+    <div class="card">
+      <div class="form-row col-4">
+        <div class="form-group"><label>Installation Date</label><input type="date" id="install-date"/></div>
+        <div class="form-group"><label>Commissioning Hours</label><input type="number" id="comm-hours" value="0" placeholder="0"/></div>
+        <div class="form-group"><label>Current Running Hours</label><input type="number" id="cur-hours" placeholder="0" data-on-input="updateSchedule()"/></div>
+        <div class="form-group"><label>Avg Daily Running (hrs)</label><input type="number" id="daily-hrs" value="20" step="0.5" data-on-input="updateSchedule()"/></div>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-outline" data-on-click="addHoursEntry()">+ Add Daily Log Entry</button>
+      </div>
+      <div class="table-wrap" style="margin-top:12px">
+        <table>
+          <thead><tr><th>Date</th><th>Start Hours</th><th>Stop Hours</th><th>Run Hours</th><th>Remarks</th><th class="no-print"></th></tr></thead>
+          <tbody id="hours-log-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Maintenance Schedule -->
+  <div class="section">
+    <div class="section-title">B. Maintenance Schedule</div>
+    <div id="maint-grid" class="grid-3"></div>
+  </div>
+
+  <!-- Performance Trend Entry -->
+  <div class="section">
+    <div class="section-title">C. Performance Log (for trend analysis)</div>
+    <div class="callout">Log performance readings periodically. Charts update automatically.</div>
+    <div class="card">
+      <div class="form-row col-4">
+        <div class="form-group"><label>Date</label><input type="date" id="pt-date"/></div>
+        <div class="form-group"><label>Running Hours</label><input type="number" id="pt-hrs" placeholder=""/></div>
+        <div class="form-group"><label>RPM</label><input type="number" id="pt-rpm" placeholder=""/></div>
+        <div class="form-group"><label>Power (kW)</label><input type="number" id="pt-pwr" placeholder=""/></div>
+      </div>
+      <div class="form-row col-4">
+        <div class="form-group"><label>SFOC (g/kWh)</label><input type="number" id="pt-sfoc" placeholder=""/></div>
+        <div class="form-group"><label>Exh Avg Temp (°C)</label><input type="number" id="pt-exh" placeholder=""/></div>
+        <div class="form-group"><label>LO Consumption (L/day)</label><input type="number" id="pt-loc" placeholder=""/></div>
+        <div class="form-group"><label>Vibration (mm/s)</label><input type="number" id="pt-vib" step="0.1" placeholder=""/></div>
+      </div>
+      <div class="form-group"><label>Remarks / Condition Notes</label><input type="text" id="pt-rem" placeholder="Any observations..."/></div>
+      <div class="btn-row"><button class="btn btn-primary" data-on-click="addPerfEntry()">+ Add Entry</button></div>
+    </div>
+    <div class="table-wrap" style="margin-top:12px">
+      <table>
+        <thead><tr><th>Date</th><th>Hours</th><th>RPM</th><th>kW</th><th>SFOC</th><th>Exh°C</th><th>LO(L/d)</th><th>Vib</th><th>Remarks</th><th class="no-print"></th></tr></thead>
+        <tbody id="perf-log-body"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Charts -->
+  <div class="section">
+    <div class="section-title">D. Performance Trend Charts</div>
+    <div class="grid-2">
+      <div class="chart-box"><div class="chart-title">SFOC Trend (g/kWh)</div><canvas id="sfoc-chart" height="120"></canvas></div>
+      <div class="chart-box"><div class="chart-title">Exhaust Temperature Trend (°C)</div><canvas id="exh-chart" height="120"></canvas></div>
+    </div>
+    <div class="grid-2" style="margin-top:12px">
+      <div class="chart-box"><div class="chart-title">LO Consumption Trend (L/day)</div><canvas id="lo-chart" height="120"></canvas></div>
+      <div class="chart-box"><div class="chart-title">Vibration Trend (mm/s)</div><canvas id="vib-chart" height="120"></canvas></div>
+    </div>
+  </div>
+
+  <!-- RUL Estimator -->
+  <div class="section">
+    <div class="section-title">E. Remaining Useful Life (RUL) Estimator</div>
+    <div class="card">
+      <div class="form-row col-3">
+        <div class="form-group"><label>Design Life (hours)</label><input type="number" id="rul-design" value="80000" data-on-input="calcRUL()"/></div>
+        <div class="form-group"><label>Condition Factor (0.5–1.0)</label><input type="number" id="rul-condition" value="1.0" step="0.05" min="0.5" max="1.0" data-on-input="calcRUL()"/></div>
+        <div class="form-group"><label>Maintenance Factor (0.5–1.0)</label><input type="number" id="rul-maint" value="1.0" step="0.05" min="0.5" max="1.0" data-on-input="calcRUL()"/></div>
+      </div>
+      <div id="rul-result"></div>
+    </div>
+  </div>
+
+  <!-- Forecast -->
+  <div class="section">
+    <div class="section-title">F. Upcoming Events Forecast</div>
+    <div id="forecast-grid" class="grid-3"></div>
+  </div>
+
+  <div class="btn-row no-print">
+    <button class="btn btn-primary" data-on-click="savePred()"><i data-ic="save"></i> Save</button>
+    <button class="btn btn-outline" data-on-click="markDone()">✓ Mark Complete</button>
+    <button class="btn btn-outline" data-on-click="exportPredExcel()"><i data-ic="sheet"></i> Export Excel</button>
+    <button class="btn btn-outline" data-on-click="window.print()"><i data-ic="printer"></i> Print</button>
+  </div>

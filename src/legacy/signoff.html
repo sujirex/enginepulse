@@ -1,0 +1,103 @@
+<style>
+    #sig-canvas { border:1px solid var(--border); border-radius:8px; background:#fff; cursor:crosshair; touch-action:none; display:block; }
+    .sig-wrap { position:relative; }
+    .sig-hint { position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); pointer-events:none; color:#ccc; font-size:13px; text-align:center; }
+    .module-check { display:flex; align-items:center; gap:10px; padding:10px 14px; border-radius:8px; border:1px solid var(--border); background:var(--bg-card); }
+    .module-check label { display:flex; align-items:center; gap:8px; cursor:pointer; flex:1; }
+    .module-check input[type=checkbox] { width:16px; height:16px; accent-color:var(--teal); }
+    .signed-stamp { padding:16px; border:2px solid var(--teal); border-radius:10px; text-align:center; position:relative; }
+    .stamp-text { font-size:11px; color:var(--teal); font-weight:700; text-transform:uppercase; letter-spacing:.1em; }
+  </style>
+
+  <div class="page-header">
+    <h1 class="page-title"><i data-ic="pen"></i> Surveyor Sign-off</h1>
+    <div class="page-sub">Select tests · Enter surveyor details · Draw signature · Generate signed PDF</div>
+  </div>
+<!--EP-HELP-->
+
+  <div id="vessel-strip"></div>
+
+  <!-- Module Selection -->
+  <div class="section">
+    <div class="section-title">A. Tests Being Signed Off</div>
+    <div style="display:flex;flex-direction:column;gap:6px" id="module-checks"></div>
+  </div>
+
+  <!-- Surveyor Details -->
+  <div class="section">
+    <div class="section-title">B. Surveyor Details</div>
+    <div class="card">
+      <div class="form-row col-2">
+        <div class="form-group"><label>Surveyor Name</label><input type="text" id="so-name" placeholder="Full Name"/></div>
+        <div class="form-group"><label>Class Society</label><input type="text" id="so-class" placeholder="IRS / LR / DNV / BV / ABS"/></div>
+      </div>
+      <div class="form-row col-3">
+        <div class="form-group"><label>Certificate / Badge No.</label><input type="text" id="so-cert" placeholder="Cert Number"/></div>
+        <div class="form-group"><label>Survey Date</label><input type="date" id="so-date"/></div>
+        <div class="form-group"><label>Survey Location</label><input type="text" id="so-location" placeholder="Port / Yard"/></div>
+      </div>
+      <div class="form-group"><label>Remarks / Overall Observations</label><textarea id="so-remarks" placeholder="Overall findings, any outstanding items, recommendations to owner/builder..."></textarea></div>
+    </div>
+  </div>
+
+  <!-- Witness -->
+  <div class="section">
+    <div class="section-title">C. Witness / Owner's Representative</div>
+    <div class="card">
+      <div class="form-row col-3">
+        <div class="form-group"><label>Witness Name</label><input type="text" id="w-name" placeholder="Full Name"/></div>
+        <div class="form-group"><label>Designation</label><input type="text" id="w-designation" placeholder="Chief Engineer / Owner's Rep"/></div>
+        <div class="form-group"><label>Company</label><input type="text" id="w-company" placeholder="Company Name"/></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Signature Pad -->
+  <div class="section">
+    <div class="section-title">D. Surveyor's Digital Signature</div>
+    <div class="card">
+      <div class="callout">Draw your signature in the box below using mouse or stylus.</div>
+      <div class="sig-wrap">
+        <canvas id="sig-canvas" width="700" height="160"></canvas>
+        <div class="sig-hint" id="sig-hint">Sign here</div>
+      </div>
+      <div class="btn-row" style="margin-top:10px">
+        <button class="btn btn-outline" data-on-click="clearSig()">Clear Signature</button>
+        <button class="btn btn-outline" data-on-click="saveSig()"><i data-ic="save"></i> Save Signature</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Witness Signature -->
+  <div class="section">
+    <div class="section-title">E. Witness Signature</div>
+    <div class="card">
+      <div class="sig-wrap">
+        <canvas id="wit-canvas" width="700" height="120"></canvas>
+        <div class="sig-hint" id="wit-hint">Witness signs here</div>
+      </div>
+      <div class="btn-row" style="margin-top:10px">
+        <button class="btn btn-outline" data-on-click="clearWit()">Clear</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Preview & Sign -->
+  <div class="section">
+    <div class="section-title">F. Sign-off Summary Preview</div>
+    <div class="card" id="signoff-preview"></div>
+  </div>
+
+  <div class="btn-row no-print">
+    <button class="btn btn-primary" data-on-click="generatePDF()"><i data-ic="file"></i> Generate Signed PDF</button>
+    <button class="btn btn-primary" data-on-click="generateCombinedReport()" style="background:var(--teal)"><i data-ic="clipboard"></i> Combined Full Trial Report</button>
+    <button class="btn btn-outline" data-on-click="window.print()"><i data-ic="printer"></i> Print</button>
+    <button class="btn btn-outline" data-on-click="finalise()">✓ Finalise &amp; Lock</button>
+    <button class="btn btn-outline" data-on-click="saveSignoff()"><i data-ic="save"></i> Save Draft</button>
+  </div>
+
+  <!-- Locked view -->
+  <div id="locked-banner" style="display:none" class="callout" style="border-color:var(--pass)">
+    <i data-ic="lock"></i> <strong>This sign-off has been finalised.</strong> To edit, clear the lock below.
+    <button class="btn btn-outline" style="margin-left:10px" data-on-click="unlockSignoff()">Unlock</button>
+  </div>

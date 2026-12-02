@@ -1,0 +1,107 @@
+---
+/** A v1 test module: its original form markup and script (same fields and storage keys),
+ *  plus the procedure, limits and live diagram panel. */
+import AppShell from '../layouts/AppShell.astro';
+import manifest from '../legacy/manifest.json';
+import { HELP } from '../data/help';
+import { limitsFor } from '../data/limits';
+import { TOOLS } from '../data/registry';
+import '../styles/legacy.css';
+
+interface Props { k: string; diagram?: string }
+const { k, diagram } = Astro.props;
+const raw = import.meta.glob('../legacy/*.html', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
+const html = raw[`../legacy/${k}.html`];
+const meta = (manifest as Record<string, { title: string; description: string; vendors: string[] }>)[k];
+const [top, rest] = html.includes('<!--EP-HELP-->') ? html.split('<!--EP-HELP-->') : ['', html];
+const help = HELP[k];
+const limits = limitsFor(k);
+const dg = diagram ?? help?.diagram;
+const crumb = ['commissioning', 'dgtest', 'emergencyGen', 'switchboard'].includes(k) ? 'Tests' : ['seatrial', 'longtrial', 'predictive'].includes(k) ? 'Trials' : k === 'signoff' ? 'Report' : undefined;
+---
+<AppShell title={meta.title} description={meta.description} pageKey={k} crumb={crumb}>
+  <div class="ep">
+    <Fragment set:html={top} />
+    {help && (
+      <details class="ep-help" open={k !== 'dashboard'} data-help>
+        <summary><span>Procedure, limits{dg && dg !== 'none' ? ' & diagram' : ''}</span><small>{help.intro}</small></summary>
+        <div class:list={['ep-help-body', { 'has-dg': dg && dg !== 'none' }]}>
+          {dg && dg !== 'none' && (
+            <figure class="ep-dg">
+              {dg.split(',').map((d) => <div data-diagram={d.trim()} aria-live="polite"></div>)}
+              {help.diagramCaption && <figcaption>{help.diagramCaption}</figcaption>}
+            </figure>
+          )}
+          <div class="ep-help-text">
+            <h3>Procedure</h3>
+            <ol>{help.steps.map((s) => <li>{s}</li>)}</ol>
+            {help.tips?.map((t) => <p class="ep-tip">{t}</p>)}
+          </div>
+          {limits.length > 0 && (
+            <div class="ep-help-text">
+              <h3>Limits used here</h3>
+              <table class="ep-limits">
+                <tbody>{limits.map((l) => <tr><td>{l.item}</td><td><strong>{l.limit}</strong><span>{l.source}</span></td></tr>)}</tbody>
+              </table>
+              <p class="ep-tip">All limits with notes: <a href="/limits/">Rules & Limits</a>. Check the class society's own rules and the maker's settings for the final word.</p>
+            </div>
+          )}
+        </div>
+      </details>
+    )}
+    <Fragment set:html={rest} />
+    {k === 'dashboard' && (
+      <section class="ep-more">
+        <div class="section-title">Engineering tools &amp; reference</div>
+        <div class="ep-more-grid">
+          {TOOLS.filter((t) => t.section === 'Tools' || t.section === 'Reference').map((t) => (
+            <a class="ep-more-card" href={t.href}><strong>{t.title}</strong><span>{t.desc}</span></a>
+          ))}
+        </div>
+      </section>
+    )}
+  </div>
+  {meta.vendors.map((v) => <script is:inline src={`/js/vendor/${v}`}></script>)}
+  <script is:inline src="/js/common.js"></script>
+  <script is:inline src={`/js/pages/${k}.js`}></script>
+</AppShell>
+
+<script>
+  import '../scripts/module-diagrams';
+  // Remember whether each help panel was left open or closed
+  const d = document.querySelector<HTMLDetailsElement>('[data-help]');
+  const key = 'ep-ui-help-' + document.documentElement.dataset.pageKey;
+  try { const v = localStorage.getItem(key); if (d && v !== null) d.open = v === '1'; } catch { /* storage unavailable */ }
+  d?.addEventListener('toggle', () => { try { localStorage.setItem(key, d.open ? '1' : '0'); } catch { /* ignore */ } });
+</script>
+
+<style is:global>
+  .ep-help { margin: 0 0 26px; border: 1px solid var(--border); border-radius: var(--r-lg); background: var(--card); box-shadow: var(--shadow); overflow: hidden; }
+  .ep-help > summary { list-style: none; cursor: pointer; display: grid; gap: 3px; padding: 14px 18px 14px 44px; position: relative; background: linear-gradient(90deg, var(--action-tint), transparent 70%); }
+  .ep-help > summary::-webkit-details-marker { display: none; }
+  .ep-help > summary::before { content: ''; position: absolute; left: 18px; top: 19px; width: 8px; height: 8px; border-right: 2px solid var(--action); border-bottom: 2px solid var(--action); transform: rotate(-45deg); transition: transform .2s var(--ease); }
+  .ep-help[open] > summary::before { transform: rotate(45deg); top: 16px; }
+  .ep-help > summary span { font-weight: 650; font-size: 14.5px; }
+  .ep-help > summary small { color: var(--muted); font-size: 13px; }
+  .ep-help-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 22px 28px; padding: 18px; border-top: 1px solid var(--border); }
+  .ep-dg { margin: 0; grid-column: 1 / -1; }
+  .ep-dg [data-diagram] { max-width: 980px; }
+  .ep-dg [data-diagram] + [data-diagram] { margin-top: 12px; }
+  .ep-dg .dg { max-height: none; border: 1px solid var(--border); border-radius: var(--r-md); background: var(--plate-2); padding: 6px; }
+  .ep-dg figcaption { margin-top: 8px; font-size: 12px; color: var(--faint); }
+  .ep-help-text h3 { margin: 0 0 8px; font: 600 11px var(--font-mono); text-transform: uppercase; letter-spacing: .08em; color: var(--faint); }
+  .ep-help-text h3 + ol, .ep-help-text h3 + table { margin-top: 0; }
+  .ep-help-text ol { margin: 0 0 16px; padding-left: 20px; font-size: 13.5px; }
+  .ep-help-text li { margin-bottom: 6px; }
+  .ep-limits { width: 100%; border-collapse: collapse; font-size: 12.5px; margin-bottom: 10px; }
+  .ep-limits td { padding: 7px 8px; border-top: 1px solid var(--border); vertical-align: top; }
+  .ep-limits td:first-child { color: var(--muted); width: 44%; }
+  .ep-limits td span { display: block; margin-top: 2px; font: 11px var(--font-mono); color: var(--action); }
+  .ep-more { margin-top: 30px; }
+  .ep-more-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
+  .ep-more-card { display: grid; gap: 4px; padding: 14px 16px; border: 1px solid var(--border); border-radius: var(--r-lg); background: var(--card); color: var(--ink); box-shadow: var(--shadow); transition: border-color .2s; }
+  .ep-more-card:hover { border-color: var(--action-line); color: var(--ink); }
+  .ep-more-card strong { font-size: 14px; } .ep-more-card span { font-size: 12.5px; color: var(--muted); }
+  .ep-tip { font-size: 12.5px; color: var(--muted); margin: 6px 0 0; }
+  @media (max-width: 900px) { .ep-help-body { grid-template-columns: 1fr; } }
+</style>

@@ -1,0 +1,172 @@
+<div class="page-header">
+    <h1 class="page-title"><i data-ic="zap"></i> Main Switchboard Test</h1>
+    <div class="page-sub">Bus-tie · Preferential trip · Load shedding · Shore connection · Power changeover · Dead bus</div>
+  </div>
+<!--EP-HELP-->
+
+  <div id="vessel-strip"></div>
+
+  <!-- A. Switchboard Details -->
+  <div class="section">
+    <div class="section-title">A. Switchboard Particulars</div>
+    <div class="card">
+      <form id="sb-details">
+        <div class="form-row col-3">
+          <div class="form-group"><label>Switchboard Maker</label><input type="text" name="sbMaker" placeholder="ABB / Schneider / Siemens"/></div>
+          <div class="form-group"><label>Model / Type</label><input type="text" name="sbModel" placeholder="Model"/></div>
+          <div class="form-group"><label>Rated Voltage (V)</label><input type="number" name="sbVoltage" placeholder="440"/></div>
+        </div>
+        <div class="form-row col-3">
+          <div class="form-group"><label>Rated Current (A)</label><input type="number" name="sbCurrent" placeholder="A"/></div>
+          <div class="form-group"><label>Short Circuit Rating (kA)</label><input type="number" name="sbScc" placeholder="kA" step="0.1"/></div>
+          <div class="form-group"><label>No. of Generator Panels</label><input type="number" name="sbGenPanels" placeholder="2 / 3"/></div>
+        </div>
+        <div class="form-row col-3">
+          <div class="form-group"><label>Bus-Tie Breaker Type</label><input type="text" name="sbBusTieType" placeholder="Manual / Auto"/></div>
+          <div class="form-group"><label>Shore Connection Panel</label>
+            <select name="sbShore"><option value="yes">Yes</option><option value="no">No</option></select>
+          </div>
+          <div class="form-group"><label>Shore Voltage (V)</label><input type="number" name="sbShoreV" placeholder="440 / 6600"/></div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- B. Bus-Tie Test -->
+  <div class="section">
+    <div class="section-title">B. Bus-Tie / Sectionalising Test</div>
+    <div class="card">
+      <form id="sb-bustie">
+        <div class="form-row col-3">
+          <div class="form-group"><label>Bus-Tie Close Test Date</label><input type="datetime-local" name="btDate"/></div>
+          <div class="form-group"><label>DG1 Voltage before close (V)</label><input type="number" name="btDg1V" placeholder="V"/></div>
+          <div class="form-group"><label>DG2 Voltage before close (V)</label><input type="number" name="btDg2V" placeholder="V"/></div>
+        </div>
+        <div class="form-row col-3">
+          <div class="form-group"><label>Phase sequence check (DG1)</label>
+            <select name="btPhSeq"><option value="">—</option><option value="ok">R-Y-B (Correct)</option><option value="wrong">Incorrect</option></select>
+          </div>
+          <div class="form-group"><label>Phase angle difference (°)</label><input type="number" name="btPhAngle" placeholder="≤ 10°" step="0.1"/></div>
+          <div class="form-group"><label>Bus-Tie Close — Result</label>
+            <select name="btResult"><option value="">—</option><option value="pass">PASS — Closed satisfactorily</option><option value="fail">FAIL</option></select>
+          </div>
+        </div>
+        <div class="form-group"><label>Bus-Tie Test Remarks</label><textarea name="btRemarks" placeholder="Any trips, hunting, or abnormalities on bus-tie close..."></textarea></div>
+      </form>
+    </div>
+  </div>
+
+  <!-- C. Dead Bus Energisation -->
+  <div class="section">
+    <div class="section-title">C. Dead Bus Energisation Test</div>
+    <div class="card">
+      <form id="sb-deadbus">
+        <div class="form-row col-3">
+          <div class="form-group"><label>Test Date &amp; Time</label><input type="datetime-local" name="dbDate"/></div>
+          <div class="form-group"><label>Energising Generator</label><input type="text" name="dbGen" placeholder="DG1 / DG2"/></div>
+          <div class="form-group"><label>Time to Energise Bus (sec)</label><input type="number" name="dbTime" placeholder="sec" step="0.1"/></div>
+        </div>
+        <div class="form-row col-3">
+          <div class="form-group"><label>Voltage after Energisation (V)</label><input type="number" name="dbVolt" placeholder="V"/></div>
+          <div class="form-group"><label>Hz after Energisation</label><input type="number" name="dbHz" placeholder="Hz" step="0.1"/></div>
+          <div class="form-group"><label>Result</label>
+            <select name="dbResult"><option value="">—</option><option value="pass">PASS</option><option value="fail">FAIL</option></select>
+          </div>
+        </div>
+        <div class="form-group"><label>Remarks</label><textarea name="dbRemarks" placeholder="Dead bus energisation observations..."></textarea></div>
+      </form>
+    </div>
+  </div>
+
+  <!-- D. Preferential Trip Test -->
+  <div class="section">
+    <div class="section-title">D. Preferential Trip / Load Shedding Test</div>
+    <div class="callout">Verifies automatic non-essential load shedding on generator overload to prevent total blackout.</div>
+    <div class="card">
+      <table class="data-table">
+        <thead><tr><th>#</th><th>Load / Circuit</th><th>Priority</th><th>Set Point (% Load)</th><th>Trip Recorded</th><th>Time Delay (sec)</th><th>Pass</th><th>Fail</th><th>N/A</th></tr></thead>
+        <tbody id="pref-trip-body"></tbody>
+      </table>
+      <div class="form-row col-2" style="margin-top:12px">
+        <div class="form-group"><label>Load at Test (kW)</label><input type="number" id="pt-load" placeholder="kW on bus"/></div>
+        <div class="form-group"><label>Overall Preferential Trip Result</label>
+          <select id="pt-result"><option value="">—</option><option value="pass">PASS</option><option value="fail">FAIL</option></select>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- E. Shore Connection Test -->
+  <div class="section">
+    <div class="section-title">E. Shore Connection / Power Changeover Test</div>
+    <div class="card">
+      <form id="sb-shore">
+        <div class="form-row col-3">
+          <div class="form-group"><label>Shore Supply Voltage (V)</label><input type="number" name="shoreV" placeholder="V"/></div>
+          <div class="form-group"><label>Shore Supply Hz</label><input type="number" name="shoreHz" placeholder="Hz" step="0.1"/></div>
+          <div class="form-group"><label>Shore Cable Rating (A)</label><input type="number" name="shoreA" placeholder="A"/></div>
+        </div>
+        <div class="form-row col-3">
+          <div class="form-group"><label>Shore-to-Ship Changeover — Time (sec)</label><input type="number" name="shoreTime" placeholder="sec"/></div>
+          <div class="form-group"><label>Ship-to-Shore Changeover — Time (sec)</label><input type="number" name="shoreBackTime" placeholder="sec"/></div>
+          <div class="form-group"><label>Interlock (prevents parallel)</label>
+            <select name="shoreInterlock"><option value="">—</option><option value="verified">Verified OK</option><option value="fail">Failed</option><option value="na">N/A</option></select>
+          </div>
+        </div>
+        <div class="form-group"><label>Shore Connection Test Remarks</label><textarea name="shoreRemarks" placeholder="Any abnormalities during changeover..."></textarea></div>
+      </form>
+    </div>
+  </div>
+
+  <!-- F. Protection Relay Tests -->
+  <div class="section">
+    <div class="section-title">F. Protection Relay & MCCB Tests</div>
+    <div class="card">
+      <form id="sb-protection">
+        <table class="data-table">
+          <thead><tr><th>Protection Device</th><th>Set Point</th><th>Recorded Trip Value</th><th>Pass</th><th>Fail</th><th>N/A</th><th>Remarks</th></tr></thead>
+          <tbody id="prot-body"></tbody>
+        </table>
+      </form>
+    </div>
+  </div>
+
+  <!-- G. General Switchboard Checklist -->
+  <div class="section">
+    <div class="section-title">G. General Switchboard Checklist</div>
+    <div class="card">
+      <form id="sb-general">
+        <table class="data-table">
+          <thead><tr><th>Item</th><th>Pass</th><th>Fail</th><th>N/A</th><th>Remarks</th></tr></thead>
+          <tbody id="sb-gen-body"></tbody>
+        </table>
+      </form>
+    </div>
+  </div>
+
+  <!-- H. Overall Result -->
+  <div class="section">
+    <div class="section-title">H. Overall Result</div>
+    <div class="card">
+      <form id="sb-result">
+        <div class="form-row col-2">
+          <div class="form-group"><label>Test Completion Date &amp; Time</label><input type="datetime-local" name="sbCompleted"/></div>
+          <div class="form-group"><label>Overall Result</label>
+            <select name="sbOverall">
+              <option value="">— Select —</option>
+              <option value="pass">PASS — Satisfactory</option>
+              <option value="conditional">CONDITIONAL PASS — Minor items pending</option>
+              <option value="fail">FAIL — Retrial required</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group"><label>Outstanding Items / Conditions</label><textarea name="sbOutstanding" placeholder="Any items deferred..."></textarea></div>
+      </form>
+    </div>
+  </div>
+
+  <div class="btn-row no-print">
+    <button class="btn btn-primary" data-on-click="exportSbExcel()"><i data-ic="sheet"></i> Export Excel</button>
+    <button class="btn btn-outline" data-on-click="window.print()"><i data-ic="printer"></i> Print</button>
+    <button class="btn btn-outline" data-on-click="setModuleStatus('switchboard','done');toast('Marked complete','pass')">✓ Mark Complete</button>
+  </div>

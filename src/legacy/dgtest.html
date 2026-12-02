@@ -1,0 +1,207 @@
+<style>
+    .pf-row { display:flex; gap:16px; flex-wrap:wrap; margin-top:6px; }
+    .pf-tile { background:var(--bg-raised); border:1px solid var(--border); border-radius:8px; padding:10px 14px; flex:1; min-width:130px; }
+    .pf-label { font-size:10px; color:var(--text-dim); text-transform:uppercase; letter-spacing:.07em; }
+    .pf-val   { font-size:20px; font-weight:700; font-family:'Roboto Mono',monospace; color:var(--teal-br); }
+    .pf-status { margin-top:4px; }
+    td.calc { background:color-mix(in srgb, var(--signal) 6%, transparent); color:var(--signal); font-family:var(--mono); font-weight:600; }
+  </style>
+
+  <div class="page-header">
+    <h1 class="page-title"><i data-ic="zap"></i> D.G. Load Test</h1>
+    <div class="page-sub">Step load 0 → 110% · Auto voltage / frequency regulation · Pass / Fail vs class limits</div>
+  </div>
+<!--EP-HELP-->
+
+  <div id="vessel-strip"></div>
+
+  <!-- Per-DG selector tabs -->
+  <div class="section" style="margin-bottom:0">
+    <div class="section-title">Select Generator Unit</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px" id="dg-tabs">
+      <button class="btn btn-primary dg-tab" data-unit="dg1" data-on-click="switchDG('dg1')">DG No.1</button>
+      <button class="btn btn-outline dg-tab" data-unit="dg2" data-on-click="switchDG('dg2')">DG No.2</button>
+      <button class="btn btn-outline dg-tab" data-unit="dg3" data-on-click="switchDG('dg3')">DG No.3</button>
+    </div>
+    <div class="callout" style="margin-bottom:0">Each DG unit stores data separately. Switch tabs to record tests for each generator independently.</div>
+  </div>
+
+  <!-- D.G. Details -->
+  <div class="section">
+    <div class="section-title">Generator Details <span id="dg-unit-label" style="color:var(--teal-br);font-size:13px">(DG No.1)</span></div>
+    <div class="card">
+      <div class="form-row col-4">
+        <div class="form-group"><label>D.G. Set No.</label><select id="dg-set"><option>D.G. No.1</option><option>D.G. No.2</option><option>D.G. No.3</option><option>Emergency D.G.</option></select></div>
+        <div class="form-group"><label>Test Date</label><input type="date" id="dg-date"/></div>
+        <div class="form-group"><label>Test Location</label><input type="text" id="dg-location" placeholder="Yard / Port"/></div>
+        <div class="form-group"><label>Ambient Temp (°C)</label><input type="number" id="dg-ambient" placeholder="30"/></div>
+      </div>
+      <div class="form-row col-4">
+        <div class="form-group"><label>Rated kVA</label><input type="number" id="rated-kva" placeholder="500" data-on-input="updateRated()"/></div>
+        <div class="form-group"><label>Rated kW</label><input type="number" id="rated-kw" placeholder="400" data-on-input="updateRated()"/></div>
+        <div class="form-group"><label>Rated Voltage (V)</label><input type="number" id="rated-v" placeholder="440" data-on-input="updateRated()"/></div>
+        <div class="form-group"><label>Rated Frequency (Hz)</label><select id="rated-hz" data-on-input="updateRated()"><option value="50">50 Hz</option><option value="60">60 Hz</option></select></div>
+      </div>
+      <div class="form-row col-3">
+        <div class="form-group"><label>Rated PF</label><input type="number" id="rated-pf" placeholder="0.8" step="0.01"/></div>
+        <div class="form-group"><label>Rated RPM</label><input type="number" id="rated-rpm" placeholder="1500"/></div>
+        <div class="form-group"><label>Load Bank Type</label><select id="load-type"><option>Resistive</option><option>Resistive-Inductive</option><option>Ship Service Load</option></select></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Step Load Table -->
+  <div class="section">
+    <div class="section-title">Step Load Test</div>
+    <div class="callout">Enter readings at each load step. Auto-calculated columns (kVA, Regulation %) are shown in teal.</div>
+    <div class="card" style="padding:0">
+      <div class="table-wrap">
+        <table id="load-table">
+          <thead>
+            <tr>
+              <th rowspan="2">Step</th>
+              <th rowspan="2">Load %</th>
+              <th rowspan="2">Duration<br/>(min)</th>
+              <th colspan="5" style="text-align:center;border-bottom:1px solid var(--border)">Electrical</th>
+              <th colspan="4" style="text-align:center;border-bottom:1px solid var(--border)">Engine</th>
+              <th rowspan="2">Result</th>
+            </tr>
+            <tr>
+              <th>kW</th><th>kVAR</th><th>kVA*</th><th>PF*</th>
+              <th>V(L-L)</th><th>Hz</th><th>RPM</th>
+              <th>Exh°C</th><th>LO bar</th><th>Cool°C</th>
+            </tr>
+          </thead>
+          <tbody id="load-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Regulation Results -->
+  <div class="section">
+    <div class="section-title">Regulation Results (Auto-calculated)</div>
+    <div class="pf-row" id="reg-tiles">
+      <div class="pf-tile"><div class="pf-label">Voltage Regulation</div><div class="pf-val" id="vreg-val">—</div><div class="pf-status" id="vreg-badge"></div><div style="font-size:10px;color:var(--text-dim)">Limit: each reading within ±2.5 % of rated V (IACS E13)</div></div>
+      <div class="pf-tile"><div class="pf-label">Frequency Regulation</div><div class="pf-val" id="freg-val">—</div><div class="pf-status" id="freg-badge"></div><div style="font-size:10px;color:var(--text-dim)">Limit: ≤ ±5 % permanent speed variation (IACS M3)</div></div>
+      <div class="pf-tile"><div class="pf-label">No-Load kVA</div><div class="pf-val" id="nl-kva">—</div></div>
+      <div class="pf-tile"><div class="pf-label">Full Load kVA</div><div class="pf-val" id="fl-kva">—</div></div>
+      <div class="pf-tile"><div class="pf-label">110% Overload</div><div class="pf-val" id="ol-kva">—</div><div class="pf-status" id="ol-badge"></div></div>
+    </div>
+  </div>
+
+  <!-- Parallel Operation -->
+  <div class="section">
+    <div class="section-title">Parallel Operation Test</div>
+    <div class="card">
+      <div class="checklist" id="parallel-list"></div>
+      <div class="form-row col-2" style="margin-top:14px">
+        <div class="form-group"><label>Remarks</label><textarea id="parallel-remarks" placeholder="Load sharing, synchronising observations..."></textarea></div>
+        <div class="form-group"><label>Result</label>
+          <div style="margin-top:6px">
+            <label style="display:inline-flex;align-items:center;gap:5px;margin-right:10px"><input type="radio" name="parallel-result" value="pass"/> <span class="badge badge-pass">Pass</span></label>
+            <label style="display:inline-flex;align-items:center;gap:5px"><input type="radio" name="parallel-result" value="fail"/> <span class="badge badge-fail">Fail</span></label>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Additional Tests -->
+  <div class="section">
+    <div class="section-title">Additional Tests</div>
+    <div class="card">
+      <div class="checklist" id="addl-list"></div>
+    </div>
+  </div>
+
+  <!-- Governor / Load Acceptance Test -->
+  <div class="section">
+    <div class="section-title">Governor / Load Acceptance Test</div>
+    <div class="callout">Sudden throw-off and throw-on test. Verifies governor stability, AVR recovery, and that V/Hz stay within class limits (±10%, recovery ≤ 5 sec).</div>
+    <div class="card">
+      <form id="gov-form">
+        <div class="form-row col-3">
+          <div class="form-group"><label>Pre-Test Load (kW)</label><input type="number" name="govPreLoad" placeholder="kW"/></div>
+          <div class="form-group"><label>Pre-Test Voltage (V)</label><input type="number" name="govPreV" placeholder="V"/></div>
+          <div class="form-group"><label>Pre-Test Hz</label><input type="number" name="govPreHz" placeholder="Hz" step="0.1"/></div>
+        </div>
+        <div style="font-size:12px;font-weight:600;color:var(--teal-br);margin:8px 0 4px">Throw-Off (Full Load → No Load)</div>
+        <div class="form-row col-4">
+          <div class="form-group"><label>Throw-off kW</label><input type="number" name="govThrowOffKw" placeholder="kW dropped"/></div>
+          <div class="form-group"><label>Max Voltage rise (V)</label><input type="number" name="govMaxV" placeholder="V peak"/></div>
+          <div class="form-group"><label>Max Hz rise</label><input type="number" name="govMaxHz" placeholder="Hz peak" step="0.1"/></div>
+          <div class="form-group"><label>Recovery Time (sec)</label><input type="number" name="govOffRecTime" placeholder="sec" step="0.1" id="gov-off-rec"/></div>
+        </div>
+        <div style="font-size:12px;font-weight:600;color:var(--teal-br);margin:8px 0 4px">Throw-On (No Load → Full Load)</div>
+        <div class="form-row col-4">
+          <div class="form-group"><label>Throw-on kW</label><input type="number" name="govThrowOnKw" placeholder="kW added"/></div>
+          <div class="form-group"><label>Min Voltage dip (V)</label><input type="number" name="govMinV" placeholder="V min"/></div>
+          <div class="form-group"><label>Min Hz dip</label><input type="number" name="govMinHz" placeholder="Hz min" step="0.1"/></div>
+          <div class="form-group"><label>Recovery Time (sec)</label><input type="number" name="govOnRecTime" placeholder="sec" step="0.1" id="gov-on-rec"/></div>
+        </div>
+        <div class="form-row col-3" style="margin-top:8px">
+          <div class="form-group"><label>Throw-off Result</label><div id="gov-off-badge">—</div></div>
+          <div class="form-group"><label>Throw-on Result</label><div id="gov-on-badge">—</div></div>
+          <div class="form-group"><label>Governor Stability</label>
+            <select name="govStability" style="margin-top:6px"><option value="">—</option><option value="stable">Stable — no hunting</option><option value="minor">Minor hunting — settled</option><option value="unstable">Unstable — investigation needed</option></select>
+          </div>
+        </div>
+        <div class="form-group"><label>Remarks</label><textarea name="govRemarks" placeholder="Governor response, AVR behaviour, any oscillation observed..."></textarea></div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Insulation Resistance (Megger) -->
+  <div class="section">
+    <div class="section-title">Insulation Resistance Test (Megger)</div>
+    <div class="card">
+      <form id="meg-form">
+        <div class="form-row col-3">
+          <div class="form-group"><label>Test Voltage (V)</label><input type="number" name="megVolt" placeholder="500 / 1000 V"/></div>
+          <div class="form-group"><label>Ambient Temp (°C)</label><input type="number" name="megTemp" placeholder="°C"/></div>
+          <div class="form-group"><label>Humidity (%)</label><input type="number" name="megHumidity" placeholder="%"/></div>
+        </div>
+        <table class="data-table" style="margin-top:10px">
+          <thead><tr><th>Point</th><th>Phase-Earth (MΩ)</th><th>Min Limit</th><th>Result</th></tr></thead>
+          <tbody>
+            <tr><td>Stator Winding</td><td><input type="number" class="meg-val" placeholder="MΩ" step="0.01" data-limit="1"/></td><td style="color:var(--teal-br)">≥ 1 MΩ</td><td class="meg-res">—</td></tr>
+            <tr><td>Field Winding</td><td><input type="number" class="meg-val" placeholder="MΩ" step="0.01" data-limit="0.5"/></td><td style="color:var(--teal-br)">≥ 0.5 MΩ</td><td class="meg-res">—</td></tr>
+            <tr><td>Main Bus Bars (Ph-E)</td><td><input type="number" class="meg-val" placeholder="MΩ" step="0.01" data-limit="1"/></td><td style="color:var(--teal-br)">≥ 1 MΩ</td><td class="meg-res">—</td></tr>
+            <tr><td>Feeder Cables</td><td><input type="number" class="meg-val" placeholder="MΩ" step="0.01" data-limit="1"/></td><td style="color:var(--teal-br)">≥ 1 MΩ</td><td class="meg-res">—</td></tr>
+          </tbody>
+        </table>
+        <div class="form-group" style="margin-top:10px"><label>Megger Remarks</label><textarea name="megRemarks" placeholder="Overall insulation condition, any areas of concern..."></textarea></div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Chart -->
+  <div class="section">
+    <div class="section-title">Load Test Chart</div>
+    <div class="chart-box"><canvas id="dg-chart" height="80"></canvas></div>
+  </div>
+
+  <!-- Overall -->
+  <div class="section">
+    <div class="section-title">Overall D.G. Test Result</div>
+    <div class="card">
+      <div class="form-row col-2">
+        <div>
+          <label style="margin-bottom:6px">Overall Result</label><br>
+          <label style="display:inline-flex;align-items:center;gap:5px;margin-right:10px"><input type="radio" name="dg-overall" value="pass"/> <span class="badge badge-pass">Satisfactory</span></label>
+          <label style="display:inline-flex;align-items:center;gap:5px"><input type="radio" name="dg-overall" value="fail"/> <span class="badge badge-fail">Unsatisfactory</span></label>
+        </div>
+        <div class="form-group"><label>Completion Date & Time</label><input type="datetime-local" id="dg-completionDt"/></div>
+      </div>
+      <div class="form-group" style="margin-top:10px"><label>Remarks</label><textarea id="dg-remarks" placeholder="Observations, deficiencies, outstanding items..."></textarea></div>
+    </div>
+  </div>
+
+  <div class="btn-row no-print">
+    <button class="btn btn-primary" data-on-click="saveDG()"><i data-ic="save"></i> Save</button>
+    <button class="btn btn-outline" data-on-click="markDone()">✓ Mark Complete</button>
+    <button class="btn btn-outline" data-on-click="exportDGExcel()"><i data-ic="sheet"></i> Export Excel</button>
+    <button class="btn btn-outline" data-on-click="window.print()"><i data-ic="printer"></i> Print</button>
+    <a href="/sign-off/" class="btn btn-outline"><i data-ic="pen"></i> Go to Sign-off</a>
+  </div>

@@ -1,0 +1,60 @@
+---
+import AppShell from '../../layouts/AppShell.astro';
+import { LIMITS } from '../../data/limits';
+import { TOOLS } from '../../data/registry';
+const name = (k: string) => TOOLS.find((t) => t.key === k)?.title ?? k;
+const groups = [
+  { title: 'Generators — governor and voltage regulator', ids: ['gov-transient', 'gov-recovery', 'gov-permanent', 'gov-steps', 'overspeed', 'load-share', 'gov-fine', 'avr-steady', 'avr-steady-eg', 'avr-transient', 'avr-recovery', 'avr-recovery-eg', 'avr-test-load'] },
+  { title: 'Emergency source of power', ids: ['eg-45s', 'eg-steps', 'eg-period'] },
+  { title: 'Insulation resistance', ids: ['ir-installation', 'ir-machine'] },
+  { title: 'Steering gear and manoeuvring', ids: ['steer-main', 'steer-aux', 'steer-light', 'stop', 'turn', 'zigzag'] },
+  { title: 'Fuel', ids: ['sfoc-ref'] },
+];
+---
+<AppShell title="Rules & Limits" description="Every pass/fail limit used in EnginePulse with the rule it comes from: IACS UR M3 and E13 for generators, SOLAS II-1 for emergency power and steering gear, IMO MSC.137(76) for manoeuvring." pageKey="limits" crumb="Reference">
+  <article class="lim">
+    <header>
+      <h1>Rules &amp; Limits</h1>
+      <p>Every pass/fail limit EnginePulse applies, with the requirement it comes from. Class societies publish these in their own rules, sometimes with stricter values, and the engine maker's settings always apply; treat this page as a checklist, not as the rule text.</p>
+    </header>
+    {groups.map((g) => (
+      <section class="card">
+        <h2>{g.title}</h2>
+        <div class="scroll"><table>
+          <thead><tr><th>What is checked</th><th>Limit</th><th>Source</th><th>Used in</th></tr></thead>
+          <tbody>
+            {g.ids.map((id) => LIMITS.find((l) => l.id === id)).filter(Boolean).map((l) => (
+              <tr>
+                <td>{l!.item}{l!.note && <small>{l!.note}</small>}</td>
+                <td><strong>{l!.limit}</strong></td>
+                <td class="src">{l!.source}</td>
+                <td>{l!.module.map((m) => name(m)).join(', ')}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table></div>
+      </section>
+    ))}
+    <section class="card">
+      <h2>Changes from EnginePulse v1</h2>
+      <ul>
+        <li>Generator voltage regulation is now judged against IACS UR E13 (each reading within ±2.5 % of rated voltage for main sets, ±3.5 % for emergency sets). v1 accepted up to ±5 %.</li>
+        <li>The steering gear limit now reads as SOLAS states it: 35° on one side to 30° on the other in 28 s. v1 described it as 15° to 35°.</li>
+      </ul>
+    </section>
+  </article>
+</AppShell>
+<style>
+  .lim { max-width: 1080px; margin: 0 auto; }
+  .lim h1 { font-size: 28px; letter-spacing: -.03em; margin: 4px 0 8px; }
+  .lim header p { color: var(--muted); max-width: 760px; margin: 0 0 22px; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--r-lg); padding: 18px 20px; margin-bottom: 18px; box-shadow: var(--shadow); }
+  .card h2 { margin: 0 0 12px; font-size: 16px; }
+  .scroll { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 640px; }
+  th { text-align: left; font: 600 10.5px var(--font-mono); text-transform: uppercase; letter-spacing: .07em; color: var(--faint); padding: 6px 8px; border-bottom: 1px solid var(--border); }
+  td { padding: 9px 8px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  td small { display: block; color: var(--faint); margin-top: 4px; font-size: 12px; }
+  td.src { font-family: var(--font-mono); font-size: 12px; color: var(--action); white-space: nowrap; }
+  ul { margin: 0; padding-left: 20px; } li { margin-bottom: 6px; }
+</style>

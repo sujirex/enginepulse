@@ -1,0 +1,386 @@
+<style>
+    .guide-layout { display:grid; grid-template-columns:220px 1fr; gap:28px; align-items:start; }
+    .guide-toc { position:sticky; top:72px; background:var(--bg-card); border:1px solid var(--border); border-radius:12px; padding:16px; font-size:13px; }
+    .guide-toc h4 { margin:0 0 12px; font-size:11px; text-transform:uppercase; letter-spacing:.09em; color:var(--text-dim); }
+    .guide-toc a { display:block; color:var(--text); text-decoration:none; padding:5px 8px; border-radius:6px; transition:background .15s; line-height:1.4; }
+    .guide-toc a:hover { background:var(--bg-raised); color:var(--teal-br); }
+    .guide-toc a.sub { padding-left:18px; font-size:12px; color:var(--text-dim); }
+    .guide-section { scroll-margin-top:80px; margin-bottom:36px; }
+    .guide-section h2 { font-size:18px; margin-bottom:12px; color:var(--teal-br); }
+    .guide-section h3 { font-size:14px; margin:18px 0 8px; color:var(--text); border-left:3px solid var(--teal); padding-left:10px; }
+    .guide-section p, .guide-section li { color:var(--text-dim); font-size:13px; line-height:1.7; margin-bottom:8px; }
+    .guide-section ul { margin-left:18px; }
+    .tip { background:color-mix(in srgb, var(--signal) 7%, var(--bg-card)); border:1px solid color-mix(in srgb, var(--signal) 25%, var(--border)); border-radius:12px; padding:10px 14px; font-size:12.5px; color:var(--signal); margin:10px 0; }
+    .warn { background:color-mix(in srgb, var(--warn) 7%, var(--bg-card)); border:1px solid color-mix(in srgb, var(--warn) 25%, var(--border)); border-radius:12px; padding:10px 14px; font-size:12.5px; color:var(--warn); margin:10px 0; }
+    .badge-inline { display:inline-block; padding:1px 7px; border-radius:4px; font-size:11px; font-weight:600; margin:0 2px; }
+    .b-pass { background:color-mix(in srgb, var(--pass) 14%, transparent); color:var(--pass); }
+    .b-fail { background:color-mix(in srgb, var(--fail) 14%, transparent); color:var(--fail); }
+    .b-solas { background:color-mix(in srgb, var(--signal) 14%, transparent); color:var(--signal); }
+    .kbd { background:var(--bg-raised); border:1px solid var(--border); border-radius:4px; padding:1px 6px; font-size:11px; font-family:monospace; }
+    @media(max-width:680px){ .guide-layout{grid-template-columns:1fr} .guide-toc{display:none} }
+  </style>
+
+  <div class="page-header">
+    <h1 class="page-title"><i data-ic="book"></i> User Guide</h1>
+    <div class="page-sub">Complete reference for all EnginePulse modules</div>
+  </div>
+<!--EP-HELP-->
+
+
+  <div class="guide-layout">
+
+    <!-- TOC -->
+    <nav class="guide-toc">
+      <h4>Contents</h4>
+      <a href="#overview">Overview</a>
+      <a href="#start">Getting Started</a>
+      <a href="#dashboard">Dashboard</a>
+      <a href="#commissioning">Commissioning Test</a>
+      <a class="sub" href="#fuel-changeover">Fuel Changeover</a>
+      <a href="#dgtest">D.G. Load Test</a>
+      <a class="sub" href="#dg-tabs">Per-DG Tabs</a>
+      <a class="sub" href="#dg-governor">Governor Test</a>
+      <a class="sub" href="#dg-megger">Megger (IR)</a>
+      <a href="#emergencygen">Emergency Generator</a>
+      <a class="sub" href="#eg-solas">SOLAS Compliance</a>
+      <a href="#switchboard">Main Switchboard</a>
+      <a href="#seatrial">Sea Trial</a>
+      <a class="sub" href="#cyl-temps">Cylinder Temps</a>
+      <a class="sub" href="#steering">Steering Gear</a>
+      <a class="sub" href="#vibration">Vibration (ISO 6954)</a>
+      <a href="#longtrial">Long Trial</a>
+      <a href="#predictive">Predictive Analysis</a>
+      <a href="#signoff">Surveyor Sign-off</a>
+      <a class="sub" href="#combined-pdf">Combined Report PDF</a>
+      <a href="#backup">Data Backup &amp; Restore</a>
+      <a href="#tips">Tips &amp; Offline Use</a>
+    </nav>
+
+    <!-- Content -->
+    <div>
+
+      <div class="guide-section" id="overview">
+        <h2>Overview</h2>
+        <p>EnginePulse is a browser-based engine and electrical test suite for marine vessels. It covers commissioning, diesel generator load tests, emergency generator, main switchboard, sea trial, long trial, and predictive analysis &mdash; all in one app.</p>
+        <p>All data is stored in your browser&rsquo;s local storage &mdash; no server, no login required. The app works fully offline once loaded. Use the Data Backup feature on the Dashboard to export your data before clearing your browser or switching devices.</p>
+        <div class="tip">EnginePulse is optimised for desktop browsers (Chrome / Edge). On tablets, use landscape orientation for the best experience.</div>
+      </div>
+
+      <div class="guide-section" id="start">
+        <h2>Getting Started</h2>
+        <h3>Step 1 &mdash; Project Setup</h3>
+        <p>Open the <a href="/">Dashboard</a> and fill in the Project Setup form: vessel name, IMO, flag, class society, engine details, D.G. particulars, and surveyor information. Click <strong>Save Project</strong>. These details appear on every page header and are embedded in all PDF reports.</p>
+        <h3>Step 2 &mdash; Work Through Modules</h3>
+        <p>Click any test module card on the Dashboard. Each module is independent &mdash; start with Commissioning and work through in order, or jump directly to the test you need.</p>
+        <h3>Step 3 &mdash; Mark Complete</h3>
+        <p>Each module has a <strong>Mark Complete</strong> button. Click it after finishing the test. The Dashboard progress tiles update in real time. The status dot on each card changes from Pending to In Progress to Complete to Signed.</p>
+        <h3>Step 4 &mdash; Sign Off &amp; Export</h3>
+        <p>Once all required tests are done, go to <a href="/sign-off/">Sign-off</a>, select the tests being certified, draw your signature, and generate either a signed PDF certificate or a full combined trial report.</p>
+      </div>
+
+      <div class="guide-section" id="dashboard">
+        <h2>Dashboard</h2>
+        <p>The Dashboard is the home page of EnginePulse. It provides:</p>
+        <ul>
+          <li><strong>Project Setup</strong> &mdash; vessel, engine, D.G., and surveyor details shared across all modules</li>
+          <li><strong>Test Modules</strong> &mdash; clickable cards showing each module and its completion status</li>
+          <li><strong>Progress Overview</strong> &mdash; tiles showing totals for Completed, Signed Off, and In Progress modules</li>
+          <li><strong>Data Backup &amp; Restore</strong> &mdash; export all data as JSON or import a previous backup</li>
+        </ul>
+        <p>Changes to Project Setup are saved automatically on every input. The vessel strip (name, IMO, class, engine) appears at the top of every other page once saved.</p>
+      </div>
+
+      <div class="guide-section" id="commissioning">
+        <h2>Commissioning Test</h2>
+        <p>Records the full commissioning sequence: pre-start inspection, safety device trips, alarm tests, cold turning, first fire, no-load parameters, fuel changeover, and overall result.</p>
+
+        <h3>A. Pre-Start Checks</h3>
+        <p>24-item checklist covering lube oil, cooling water, fuel system, starting air, turbocharger, alignment, instrumentation, and fire detection. Mark each item OK / Fail / N/A.</p>
+
+        <h3>B. Safety Device Trip Tests</h3>
+        <p>Table of 10 safety devices (overspeed mechanical/electronic, low LO pressure, high jacket water temp, high exhaust temp, crankcase pressure, alarms, emergency stops). Enter the set point, recorded trip value, and unit for each.</p>
+
+        <h3>C. Alarm &amp; Shutdown Tests</h3>
+        <p>15-item checklist covering individual alarm and shutdown functions including auto-start on blackout and preferential trip for generators.</p>
+
+        <h3>D. Cold Turning / Slow Turning Record</h3>
+        <p>Turning gear type, indicator cock status, duration, and observations. Confirms no water in cylinders and no unusual resistance before initial start.</p>
+
+        <h3>E. First Fire / Initial Start Record</h3>
+        <p>Date, time, start method, air pressure, initial LO pressure, initial RPM, idle run duration, and exhaust colour at start.</p>
+
+        <h3>F. No-Load Running Parameters</h3>
+        <p>RPM, LO pressure, LO temperature, coolant temp, fuel pressure, charge air pressure, exhaust temperature average, and vibration under no-load.</p>
+
+        <h3 id="fuel-changeover">G. Fuel Changeover Test (HFO &harr; MDO)</h3>
+        <p>Tests smooth changeover between HFO (residual) and MDO (distillate) fuels under load. Record:</p>
+        <ul>
+          <li>Test date/time, engine load (%), and changeover direction</li>
+          <li>Changeover duration (minutes)</li>
+          <li>HFO and MDO temperatures and viscosity (cSt) at the moment of changeover</li>
+          <li>Engine RPM before and after &mdash; sudden RPM dip or hunting is a warning sign</li>
+          <li>Exhaust temperature before and after</li>
+          <li>Fuel pressure during changeover</li>
+          <li>Any alarms activated (Low fuel pressure, High exhaust temp, etc.)</li>
+          <li>Overall result: PASS / MINOR ISSUE / FAIL</li>
+        </ul>
+        <p>A smooth changeover with no RPM deviation and no alarms is a PASS. Remarks should describe any RPM drop, hunting, exhaust colour change, or alarm activations.</p>
+        <div class="tip">Changeover is typically performed at 50&ndash;75% MCR. Operate fuel changeover valves slowly and match fuel viscosity as closely as possible before switching.</div>
+
+        <h3>H. Overall Commissioning Result</h3>
+        <p>Final overall verdict (Satisfactory / Unsatisfactory) and completion date/time. Add punch list items or deficiencies in the final remarks box.</p>
+
+        <h3>Export</h3>
+        <p>Click <strong>Export Excel</strong> to download a 4-sheet workbook: Pre-Start Checks, Safety Device Trips, Alarm Tests, and Fuel Changeover.</p>
+      </div>
+
+      <div class="guide-section" id="dgtest">
+        <h2>D.G. Load Test</h2>
+        <p>Records step load tests, voltage/frequency regulation, parallel operations, governor test, and insulation resistance for each individual diesel generator set.</p>
+
+        <h3 id="dg-tabs">Per-DG Unit Tabs</h3>
+        <p>At the top of the page are tabs: <strong>DG No.1 / DG No.2 / DG No.3</strong>. Each tab stores data independently in separate local storage keys. Switch between tabs to enter test data for each generator. The current unit label appears in each section title.</p>
+        <div class="tip">Switching tabs automatically saves the current unit&rsquo;s data and loads the selected unit&rsquo;s previously saved data.</div>
+
+        <h3>A. Generator Particulars</h3>
+        <p>Maker, model, serial number, kVA rating, kW, rated voltage, Hz, power factor, and insulation class for the current DG unit.</p>
+
+        <h3>B. Step Load Test (0% to 110%)</h3>
+        <p>Records performance at each load step: 0%, 25%, 50%, 75%, 100%, 110% (overload). For each step enter kW load, voltage, frequency, voltage regulation (%), and frequency regulation (%). Typical class limits are VR &le; &plusmn;5% and FR &le; &plusmn;5%. The VR and FR columns show <span class="badge-inline b-pass">PASS</span> or <span class="badge-inline b-fail">FAIL</span> automatically.</p>
+
+        <h3>C. Parallel Operation</h3>
+        <p>Records synchronisation checks, load sharing, and parallel running observations for multi-generator vessels.</p>
+
+        <h3 id="dg-governor">D. Governor / Load Acceptance Test</h3>
+        <p>Tests governor response by applying and removing load suddenly:</p>
+        <ul>
+          <li><strong>Throw-off test:</strong> Remove full load suddenly &mdash; measure frequency overshoot and recovery time to rated speed</li>
+          <li><strong>Throw-on test:</strong> Apply full load suddenly &mdash; measure frequency undershoot and recovery time</li>
+          <li><strong>Recovery time limit: &le; 5 seconds</strong> &mdash; badge shows <span class="badge-inline b-pass">PASS</span> or <span class="badge-inline b-fail">FAIL</span> automatically</li>
+        </ul>
+
+        <h3 id="dg-megger">E. Insulation Resistance (Megger Test)</h3>
+        <p>Records megger readings for four points: Phase U, Phase V, Phase W, and Neutral to Earth. Minimum acceptable value is 1 M&Omega;. Each row shows <span class="badge-inline b-pass">PASS</span> or <span class="badge-inline b-fail">FAIL</span> automatically.</p>
+        <div class="warn">Always isolate the generator from the bus and discharge capacitors before taking megger readings. Never megger energised equipment.</div>
+
+        <h3>F. Overall Result</h3>
+        <p>Overall verdict for the current DG unit. Add outstanding items in remarks.</p>
+      </div>
+
+      <div class="guide-section" id="emergencygen">
+        <h2>Emergency Generator Test</h2>
+        <p>Tests the emergency diesel generator per SOLAS II-1/42. The emergency generator must start automatically on blackout and supply power to essential services within 45 seconds.</p>
+
+        <h3>A. Generator Particulars</h3>
+        <p>Maker, model, serial number, kVA, kW, rated voltage, and Hz.</p>
+
+        <h3>B. Pre-Start Checklist</h3>
+        <p>12-item checklist: fuel level, battery charge, starter, cooling water, lube oil, exhaust clear, governor oil, battery charger, hand crank availability, and transfer switch.</p>
+
+        <h3 id="eg-solas">C. Auto-Start Blackout Test (SOLAS)</h3>
+        <p>Simulate a main board blackout and measure time from blackout to power supply on the emergency switchboard.</p>
+        <ul>
+          <li>Enter auto-start time (seconds)</li>
+          <li><span class="badge-inline b-solas">SOLAS limit: &le; 45 sec</span> &mdash; badge shows PASS/FAIL automatically</li>
+          <li>Record number of start attempts, voltage, and Hz after start</li>
+        </ul>
+        <div class="tip">SOLAS requires the emergency generator to start without any manual intervention. The clock starts from the moment the main bus goes dead.</div>
+
+        <h3>D. Step Load Test (0% to 110%)</h3>
+        <p>Same format as the main D.G. step load test with voltage, frequency, and RPM at each load step.</p>
+
+        <h3>E. Governor / Load Acceptance Test</h3>
+        <p>Throw-off and throw-on tests. Recovery &le; 5 sec = PASS.</p>
+
+        <h3>F. Safety Device Trips</h3>
+        <p>9 safety devices: overspeed, low LO pressure shutdown, high jacket water temp, high exhaust temp, crankcase pressure, low LO alarm, high LO temp alarm, local emergency stop, and remote emergency stop.</p>
+
+        <h3>G. Insulation Resistance (Megger)</h3>
+        <p>Four megger points (U/V/W/Neutral to Earth) with 1 M&Omega; minimum. Auto pass/fail badges.</p>
+
+        <h3>H. Auxiliary Tests</h3>
+        <p>8-item checklist: fuel tank auto-fill, battery charger, transfer switch (both directions), shore connection interlock, emergency lighting, bilge pump supply, navigation light supply, and fire pump supply.</p>
+
+        <h3>I. Overall Result</h3>
+        <p>Overall verdict plus completion date and outstanding items.</p>
+
+        <h3>Export</h3>
+        <p>3-sheet Excel workbook: Pre-Start, Blackout Test, Load Test.</p>
+      </div>
+
+      <div class="guide-section" id="switchboard">
+        <h2>Main Switchboard Test</h2>
+        <p>Records all switchboard acceptance tests: bus-tie, dead bus energisation, preferential trip, shore connection, and protection relay tests.</p>
+
+        <h3>A. Switchboard Particulars</h3>
+        <p>Maker, model, rated voltage, rated current, short circuit rating (kA), generator panels, bus-tie breaker type, and shore connection details.</p>
+
+        <h3>B. Bus-Tie / Sectionalising Test</h3>
+        <p>Confirms bus-tie breaker closes with correct phase sequence (R-Y-B), acceptable phase angle difference (&le;10&deg;), and no trips on close.</p>
+
+        <h3>C. Dead Bus Energisation Test</h3>
+        <p>Records which generator energises the dead bus, time to energise, voltage, and Hz achieved. Confirms the board can be brought alive from zero.</p>
+
+        <h3>D. Preferential Trip / Load Shedding Test</h3>
+        <p>Verifies automatic shedding of non-essential loads to prevent total blackout on generator overload. 6 pre-populated load groups with priority levels and set points (110&ndash;120% load). Mark Pass/Fail/N/A for each group.</p>
+        <div class="tip">Preferential trip protects against total blackout by shedding non-essential consumers (HVAC, galley, cargo equipment) before generators trip on overload.</div>
+
+        <h3>E. Shore Connection / Power Changeover Test</h3>
+        <p>Shore supply voltage, Hz, cable rating, changeover times in both directions, and interlock verification (prevents simultaneous shore and generator breakers).</p>
+
+        <h3>F. Protection Relay &amp; MCCB Tests</h3>
+        <p>9 devices: generator overcurrent (IDMT), generator earth fault, reverse power relay, under voltage, over voltage, under frequency, bus-tie interlocking, main bus bar MCCB, and feeder MCCBs. Enter set point and recorded trip value for each.</p>
+
+        <h3>G. General Switchboard Checklist</h3>
+        <p>11-item checklist: panel doors, busbar condition, instrument calibration, synchroscope test, auto-synchroniser, running hours meters, power factor meter, labelling, busbar IR, emergency stops, and UPS for navigation/comms.</p>
+
+        <h3>H. Overall Result</h3>
+        <p>Overall verdict: PASS / CONDITIONAL PASS / FAIL. Record any outstanding items.</p>
+
+        <h3>Export</h3>
+        <p>2-sheet Excel workbook: Protection Relays and Preferential Trip results.</p>
+      </div>
+
+      <div class="guide-section" id="seatrial">
+        <h2>Sea Trial</h2>
+        <p>Records the full sea trial programme: speed trial, crash stop, maneuvering, fuel consumption, individual cylinder exhaust temperatures, steering gear test, vibration measurement, and overall result.</p>
+
+        <h3>A. Trial Conditions</h3>
+        <p>Date, displacement, sea state (Beaufort), wind force, water depth, current, and initial bunker figures.</p>
+
+        <h3>B. Speed Trial</h3>
+        <p>Speed runs at various RPM settings, typically in two directions to eliminate current and wind effects. Enter RPM, shaft power (kW), speed (knots), and slip (%) for each run.</p>
+
+        <h3>C. Crash Stop Test</h3>
+        <p>Full-ahead to full-astern emergency stop: initial speed, time from order to full astern, crash stop distance (m), and final speed.</p>
+
+        <h3>D. Maneuvering Test</h3>
+        <p>Engine response to all telegraph orders from Full Ahead through to Full Astern. Enter time and RPM for each step.</p>
+
+        <h3 id="cyl-temps">E. Individual Cylinder Exhaust Temperatures</h3>
+        <p>Select the number of cylinders (4&ndash;12) from the dropdown. The table builds dynamically with columns for 25%, 50%, 75%, and 100% MCR load steps.</p>
+        <p>The app calculates the mean temperature and maximum deviation at each load. A maker&rsquo;s limit input (default 30&deg;C) controls the balance result badge: <span class="badge-inline b-pass">BALANCED</span> or <span class="badge-inline b-fail">UNBALANCED</span>.</p>
+        <div class="warn">A cylinder running significantly hot or cold indicates injector issues, valve timing problems, or liner wear. Investigate any cylinder deviating beyond the maker&rsquo;s limit.</div>
+
+        <h3 id="steering">F. Steering Gear Test</h3>
+        <p>Tests per SOLAS V/26:</p>
+        <ul>
+          <li><strong>Hard-over time:</strong> rudder from 35&deg; one side to 30&deg; other side at maximum speed. <span class="badge-inline b-solas">SOLAS limit: &le; 28 sec</span> &mdash; badge shows PASS/FAIL automatically</li>
+          <li>Emergency steering changeover and operation from the steering gear room</li>
+          <li>Pump unit 1 solo operation and pump unit 2 solo operation</li>
+        </ul>
+
+        <h3 id="vibration">G. Vibration Measurement (ISO 6954)</h3>
+        <p>Records vibration at 6 locations. Enter Vertical, Transverse, and Longitudinal readings (mm/s) at 100% MCR for each location. The app compares the maximum reading against the ISO 6954 limit for the area type:</p>
+        <ul>
+          <li>Crew accommodation spaces: &le; 4 mm/s &rarr; <span class="badge-inline b-pass">PASS</span> / <span class="badge-inline b-fail">FAIL</span></li>
+          <li>Working areas (engine room, cargo): &le; 6 mm/s &rarr; <span class="badge-inline b-pass">PASS</span> / <span class="badge-inline b-fail">FAIL</span></li>
+        </ul>
+
+        <h3>H. Maneuvering Records</h3>
+        <p>Systematic records of all telegraph movements and engine responses during the full trial programme.</p>
+
+        <h3>I. Fuel Consumption / SFOC</h3>
+        <p>Initial ROB, consumption, final ROB, and calculated SFOC (g/kWh). The maker&rsquo;s specified SFOC column is highlighted in amber for comparison.</p>
+
+        <h3>J. Overall Result</h3>
+        <p>Overall verdict, completion date, and remarks including any outstanding items.</p>
+      </div>
+
+      <div class="guide-section" id="longtrial">
+        <h2>Long Trial / Endurance</h2>
+        <p>Records engine performance during sustained operation at rated or near-rated power. Typical durations are 4, 8, or 12 hours per class or contract requirements.</p>
+        <h3>Periodic Readings</h3>
+        <p>Enter readings at each time interval (typically every 30 or 60 minutes): RPM, power (kW), LO pressure, LO temperature, jacket water temperature, exhaust temperatures, charge air pressure, and fuel consumption rate.</p>
+        <h3>Trend Chart</h3>
+        <p>A live chart plots key parameters over time as you enter readings. Trends in temperature rise or pressure drop can indicate developing problems during the trial.</p>
+        <h3>Overall Result</h3>
+        <p>Enter overall verdict after completing the required endurance period.</p>
+      </div>
+
+      <div class="guide-section" id="predictive">
+        <h2>Predictive Analysis</h2>
+        <p>Tracks running hours, maintenance due dates, and performance trends to estimate remaining useful life and flag upcoming service intervals.</p>
+        <h3>Running Hours &amp; Maintenance Schedule</h3>
+        <p>Enter current running hours and last service hours for each major component (top overhaul, full overhaul, injectors, turbocharger, fuel pump, bearings). Hours remaining to next service is calculated for each item.</p>
+        <h3>Performance Trends</h3>
+        <p>Compares current parameters against baseline (commissioning) values. Deviations beyond set limits flag the parameter as a warning.</p>
+        <h3>RUL Estimator</h3>
+        <p>Estimates remaining useful life before major overhaul based on running hours and trend data. Use as a guide only &mdash; always follow maker&rsquo;s recommendations and class survey requirements.</p>
+      </div>
+
+      <div class="guide-section" id="signoff">
+        <h2>Surveyor Sign-off</h2>
+        <p>Produces the final signed certificate or combined full trial report for submission to class and owner.</p>
+
+        <h3>A. Tests Being Signed Off</h3>
+        <p>Check the box next to each test module being certified. All 7 modules are listed: Commissioning, D.G. Load Test, Emergency Generator, Main Switchboard, Sea Trial, Long Trial, and Predictive Analysis. Current module status appears next to each.</p>
+
+        <h3>B. Surveyor Details</h3>
+        <p>Name, class society, certificate/badge number, survey date, and survey location.</p>
+
+        <h3>C. Witness / Owner&rsquo;s Representative</h3>
+        <p>Name, designation, and company of the witness (typically the Chief Engineer or owner&rsquo;s superintendent).</p>
+
+        <h3>D. Surveyor&rsquo;s Digital Signature</h3>
+        <p>Draw your signature directly on the canvas using mouse or stylus. Click <strong>Save Signature</strong> to persist it &mdash; it will be embedded in all generated PDFs. Click <strong>Clear Signature</strong> to start again.</p>
+
+        <h3>E. Witness Signature</h3>
+        <p>Witness draws their signature on the second canvas.</p>
+
+        <h3>F. Sign-off Summary Preview</h3>
+        <p>Live preview of the certificate updating as you type, showing vessel details, certified tests, remarks, and signature blocks.</p>
+
+        <h3>Generate Signed PDF</h3>
+        <p>Single-page PDF certificate with vessel details, list of certified tests, remarks, and embedded surveyor signature. Saved as <span class="kbd">SignedCertificate_VesselName_Date.pdf</span>.</p>
+
+        <h3 id="combined-pdf">Combined Full Trial Report PDF</h3>
+        <p>Comprehensive multi-page report covering all modules:</p>
+        <ul>
+          <li>Title page with vessel and surveyor details</li>
+          <li>Module status summary table showing which tests are certified</li>
+          <li>Key data extracted from each completed module: Commissioning (fuel changeover, overall), D.G. Test (per-unit load and regulation), Emergency Gen (auto-start SOLAS result), Switchboard (overall), Sea Trial (crash stop, steering SOLAS result), and Long Trial</li>
+          <li>Surveyor remarks and signature blocks with embedded signature image</li>
+        </ul>
+        <p>Saved as <span class="kbd">FullTrialReport_VesselName_Date.pdf</span>. Submit this document to the class society for survey acceptance.</p>
+
+        <h3>Finalise &amp; Lock</h3>
+        <p>Marks all selected modules as &ldquo;Signed&rdquo; (shown in teal on Dashboard) and locks the sign-off page. An unlock button appears if you need to make changes.</p>
+      </div>
+
+      <div class="guide-section" id="backup">
+        <h2>Data Backup &amp; Restore</h2>
+        <p>All EnginePulse data lives in your browser&rsquo;s local storage. It persists across sessions in the same browser but can be lost if you clear browser data, switch browsers, or change devices.</p>
+
+        <h3>Exporting a Backup</h3>
+        <p>On the Dashboard, click <strong>Export All Data (JSON)</strong>. A file named <span class="kbd">EnginePulse_VesselName_YYYY-MM-DD.json</span> is downloaded containing all your test data.</p>
+
+        <h3>Restoring from Backup</h3>
+        <p>On the Dashboard, click <strong>Import Backup (JSON)</strong>. Select the previously exported file. EnginePulse restores all data and reloads the page.</p>
+        <div class="warn">Importing overwrites all existing data in your browser. Always export a current backup before importing an old one.</div>
+
+        <h3>Transferring to Another Device</h3>
+        <p>Export JSON on device A &rarr; copy file to device B &rarr; open EnginePulse on device B &rarr; import the JSON. All test data transfers instantly.</p>
+
+        <h3>Sharing with Another Inspector</h3>
+        <p>Export JSON &rarr; send by email or USB &rarr; recipient imports on their browser. Both parties have the same project data.</p>
+      </div>
+
+      <div class="guide-section" id="tips">
+        <h2>Tips &amp; Offline Use</h2>
+        <h3>Offline Operation</h3>
+        <p>EnginePulse loads scripts from CDN on first open. Once loaded, it works fully offline in the same browser tab. For guaranteed offline use, open EnginePulse while connected, then keep the tab open.</p>
+        <h3>Auto-Save</h3>
+        <p>All form inputs auto-save to local storage on every change. You never need to click Save manually (though Save buttons exist for peace of mind). Data is preserved if you accidentally close the tab.</p>
+        <h3>Dark / Light Mode</h3>
+        <p>Click the sun/moon icon in the top-right navigation bar to toggle between dark and light mode. Your preference is saved across all pages.</p>
+        <h3>Printing</h3>
+        <p>Every page has a <strong>Print</strong> button. Button rows and navigation are hidden in print view. For a professional record, use <strong>Generate PDF</strong> instead.</p>
+        <h3>Multiple Vessels</h3>
+        <p>EnginePulse is single-project. For a second vessel, export your current data as JSON, then clear the project and start fresh. Import the JSON to restore the first vessel later.</p>
+        <h3>Class Society Limits</h3>
+        <p>Limits built into EnginePulse (main-generator voltage within &plusmn;2.5 % of rated and emergency sets &plusmn;3.5 % per IACS UR E13, speed variation &le; &plusmn;5 % per IACS UR M3, governor recovery &le; 5 sec, SOLAS auto-start &le; 45 sec, steering &le; 28 sec, ISO 6954 vibration) are based on typical class requirements. Always verify against your specific class society&rsquo;s rules and the maker&rsquo;s instruction manual. Final acceptance authority rests with the attending surveyor.</p>
+      </div>
+
+    </div><!-- /content -->
+  </div><!-- /guide-layout -->

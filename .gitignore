@@ -1,3 +1,8 @@
+docs/
+*.log
+.DS_Store
+Thumbs.db
+node_modules/
 
 # Secrets: never commit (added in security review, Nov 2026)
 .env
@@ -7,3 +12,8 @@
 .dev.vars.*
 *.pem
 *.key
+
+# Astro
+dist/
+.astro/
+node_modules/

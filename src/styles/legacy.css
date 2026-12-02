@@ -1,0 +1,204 @@
+/* Legacy EnginePulse module styles (form cards, checklists, badges, tiles), scoped to .ep.
+   Generated from the v1 stylesheet by tools/make-legacy-css.py; colours come from tokens.css. */
+.ep {
+  --bg-card: var(--card); --bg-raised: var(--plate); --bg-hover: color-mix(in srgb, var(--g3) 5%, var(--card));
+  --teal: var(--action); --teal-br: var(--action); --teal-dim: color-mix(in srgb, var(--muted) 35%, transparent);
+  --text: var(--ink); --text-muted: var(--muted); --text-dim: var(--faint);
+  --border-hi: color-mix(in srgb, var(--g3) 50%, var(--border)); --signal: #0E7490; --ok: var(--pass); --t-danger: var(--fail); --t-warn: var(--warn);
+  --na: var(--faint); --spark: #EA580C; --sans: var(--font-sans); --mono: var(--font-mono);
+  --glow-a: rgba(34,211,238,.28); --glow-b: rgba(139,92,246,.24); --b-line: var(--border); --b-surface: var(--card); --b-inset: var(--plate);
+  max-width: 1120px; margin: 0 auto; font-size: 13.5px; line-height: 1.55;
+}
+[data-theme="dark"] .ep { --signal: #22D3EE; --spark: #FB923C; --glow-a: rgba(34,211,238,.22); --glow-b: rgba(139,92,246,.32); }
+.ep .page-header::before { display: none; }
+@media print {
+  .appbar, .sidebar, .stripe, .ep-help, .ep .btn-row, .ep .no-print { display: none !important; }
+  .main { padding: 0 !important; }
+  .ep .card, .ep .stat-tile, .ep .module-card { box-shadow: none; border: 1px solid #ccc; }
+}
+/* ── Line icons (replace emoji) ── */
+.ep .ic { display: inline-flex; width: 1.05em; height: 1.05em; vertical-align: -0.16em; flex: none; }
+.ep .ic svg { width: 100%; height: 100%; }
+.ep .page-title .ic {
+  width: 34px; height: 34px; padding: 7px; margin-right: 10px; vertical-align: -9px;
+  border-radius: 10px; color: #fff; background: linear-gradient(135deg, #2563EB, #7C3AED);
+  box-shadow: 0 10px 24px -12px var(--g3);
+}
+/* ── Page header ── */
+.ep .page-header { position: relative; isolation: isolate; margin-bottom: 26px; padding: 6px 0 4px; }
+.ep .page-header::before {
+  content: ""; position: absolute; z-index: -1; pointer-events: none; border-radius: 50%;
+  width: min(700px, 110vw); aspect-ratio: 1; top: -340px; left: -180px;
+  background: radial-gradient(closest-side, var(--glow-a), transparent 70%), radial-gradient(closest-side at 70% 60%, var(--glow-b), transparent 70%);
+  opacity: .9; animation: ep-drift 22s ease-in-out infinite alternate;
+}
+@keyframes ep-drift{ to { transform: translate(10%, 8%) rotate(20deg) scale(1.06); } }
+.ep .page { overflow-x: clip; }
+.ep .page-title { font-size: 28px; font-weight: 650; letter-spacing: -.035em; line-height: 1.15; color: var(--text); }
+.ep .page-sub { font-size: 14px; color: var(--text-muted); margin-top: 6px; }
+.ep .breadcrumb { font-family: var(--mono); font-size: 11px; color: var(--text-dim); margin-bottom: 8px; }
+.ep .breadcrumb a { color: var(--action); text-decoration: none; }
+.ep .breadcrumb a:hover { text-decoration: underline; }
+/* ── Section ── */
+.ep .section { margin-bottom: 28px; }
+.ep .section-title {
+  font-family: var(--mono); font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing:.09em;
+  color: var(--text-dim); margin-bottom: 12px;
+  display: flex; align-items: center; gap: 8px;
+}
+.ep .section-title::after { content:''; flex:1; height:1px; background:var(--border); }
+/* ── Cards ── */
+.ep .card {
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: 18px; padding: 18px 20px; box-shadow: var(--shadow);
+}
+.ep .card + .card { margin-top: 12px; }
+/* ── Grid helpers ── */
+.ep .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.ep .grid-3 { display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; }
+.ep .grid-4 { display: grid; grid-template-columns: repeat(4,1fr); gap: 10px; }
+/* ── Form elements ── */
+.ep label { font-size: 11px; font-weight: 600; color: var(--text-muted); display: block; margin-bottom: 4px; letter-spacing:.03em; }
+.ep input[type=text], .ep input[type=number], .ep input[type=date], .ep select, .ep textarea {
+  width: 100%; padding: 9px 11px; border-radius: 12px;
+  font-size: 13.5px; font-family: inherit;
+  background: var(--bg-raised); border: 1px solid var(--border);
+  color: var(--text); outline: none; transition: border-color .12s;
+}
+.ep input:focus, .ep select:focus, .ep textarea:focus { background: var(--bg-card); border-color: var(--action); box-shadow: 0 0 0 3px color-mix(in srgb, var(--action) 22%, transparent); }
+.ep input::placeholder, .ep textarea::placeholder { color: var(--faint); opacity: .8; }
+.ep input[type=number] { font-family: var(--mono); }
+.ep textarea { resize: vertical; min-height: 72px; }
+.ep .form-group { margin-bottom: 14px; }
+.ep .form-row { display: grid; gap: 14px; }
+.ep .form-row.col-2 { grid-template-columns: 1fr 1fr; }
+.ep .form-row.col-3 { grid-template-columns: repeat(3,1fr); }
+.ep .form-row.col-4 { grid-template-columns: repeat(4,1fr); }
+/* ── Buttons ── */
+.ep .btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  padding: 9px 18px; border-radius: 999px; font-size: 13px; font-weight: 600; text-decoration: none;
+  font-family: inherit; cursor: pointer; transition: all .15s;
+  border: 1px solid transparent;
+}
+.ep .btn:hover { transform: translateY(-1px); }
+.ep .btn:active { transform: none; }
+.ep .btn-primary { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.ep .btn-primary:hover { box-shadow: 0 0 0 1px color-mix(in srgb, var(--g3) 40%, transparent), 0 10px 30px -8px var(--g3), 0 6px 20px -10px var(--g1); }
+.ep .btn-outline { background: var(--bg-card); color: var(--ink); border-color: var(--border); }
+.ep .btn-outline:hover { border-color: var(--border-hi); }
+.ep .btn-danger { background: transparent; color: var(--fail); border-color: color-mix(in srgb, var(--fail) 45%, var(--border)); }
+.ep .btn-danger:hover { background: var(--fail); color: var(--bg-card); }
+.ep .btn svg { width: 14px; height: 14px; }
+.ep .btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
+/* ── Tables ── */
+.ep .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; border-radius: 14px; border: 1px solid var(--border); background: var(--bg-card); }
+.ep table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.ep thead th {
+  padding: 9px 12px; text-align: left; white-space: nowrap;
+  background: var(--bg-raised); color: var(--text-muted);
+  font-family: var(--mono); font-weight: 500; font-size: 11px; letter-spacing:.04em;
+  border-bottom: 1px solid var(--border);
+}
+.ep tbody td {
+  padding: 7px 10px; border-bottom: 1px solid var(--border);
+  color: var(--text); vertical-align: middle;
+}
+.ep tbody tr:last-child td { border-bottom: none; }
+.ep tbody tr:hover td { background: var(--bg-hover); }
+.ep td input[type=number], .ep td input[type=text] {
+  padding: 5px 7px; font-size: 12px; border-radius: 5px;
+  min-width: 70px; width: 100%;
+}
+.ep td select { padding: 5px 7px; font-size: 12px; }
+/* ── Status badges ── */
+.ep .badge {
+  --tone: var(--muted);
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 2px 10px; border-radius: 999px; font-size: 11px; font-weight: 600; white-space: nowrap;
+  color: var(--tone); background: color-mix(in srgb, var(--tone) 12%, var(--bg-card));
+  border: 1px solid color-mix(in srgb, var(--tone) 32%, var(--border));
+}
+.ep .badge-pass { --tone: var(--pass); }
+.ep .badge-fail { --tone: var(--fail); }
+.ep .badge-warn { --tone: var(--warn); }
+.ep .badge-na { --tone: var(--na); }
+.ep .badge-pending { --tone: var(--g3); }
+.ep .badge-done { --tone: var(--signal); }
+/* ── Checklist ── */
+.ep .checklist { display: flex; flex-direction: column; gap: 4px; }
+.ep .check-item {
+  display: flex; align-items: center; gap: 12px;
+  padding: 8px 12px; border-radius: 12px; border: 1px solid var(--border);
+  background: var(--bg-card); transition: background .1s;
+}
+.ep .check-item:hover { background: var(--bg-hover); }
+.ep .check-label { flex: 1; font-size: 12px; color: var(--text); }
+.ep .check-result { display: flex; gap: 5px; }
+.ep .check-result label {
+  display: flex; align-items: center; gap: 4px;
+  font-size: 11px; font-weight: 600; cursor: pointer; margin: 0;
+  padding: 3px 9px; border-radius: 999px; border: 1px solid var(--border);
+  color: var(--text-muted); transition: all .1s;
+}
+.ep .check-result input[type=radio] { display: none; }
+.ep .check-result input[type=radio]:checked + span { font-weight: 700; }
+.ep .r-pass:has(input:checked), .ep .r-pass input:checked ~ span { color: var(--pass) !important; }
+.ep .r-pass:has(input:checked) { background: color-mix(in srgb, var(--pass) 12%, var(--bg-card)); border-color: color-mix(in srgb, var(--pass) 35%, var(--border)); }
+.ep .r-fail:has(input:checked) { background: color-mix(in srgb, var(--fail) 12%, var(--bg-card)); border-color: color-mix(in srgb, var(--fail) 35%, var(--border)); color: var(--fail); }
+.ep .r-na:has(input:checked) { background: color-mix(in srgb, var(--na) 12%, var(--bg-card)); border-color: color-mix(in srgb, var(--na) 35%, var(--border)); color: var(--na); }
+/* ── Stat tiles ── */
+.ep .stat-tile {
+  background: var(--bg-card); border: 1px solid var(--border); border-radius: 18px;
+  padding: 14px 16px; box-shadow: var(--shadow);
+}
+.ep .stat-label { font-family: var(--mono); font-size: 10px; font-weight: 500; text-transform: uppercase; letter-spacing:.08em; color: var(--text-dim); margin-bottom: 5px; }
+.ep .stat-value { font-size: 26px; font-weight: 600; letter-spacing: -.04em; font-family: var(--mono); color: var(--ink); }
+.ep .stat-sub { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+/* ── Module status card ── */
+.ep .module-card {
+  background: var(--bg-card); border: 1px solid var(--border); border-radius: 18px; box-shadow: var(--shadow);
+  padding: 16px; cursor: pointer; text-decoration: none; color: inherit;
+  transition: all .15s; display: block;
+}
+.ep .module-card:hover { border-color: var(--border-hi); transform: translateY(-2px); }
+.ep .module-card.status-done { border-color: color-mix(in srgb, var(--pass) 40%, var(--border)); }
+.ep .module-card.status-signed { border-color: color-mix(in srgb, var(--signal) 45%, var(--border)); }
+.ep .module-card.status-wip { border-color: color-mix(in srgb, var(--warn) 40%, var(--border)); }
+.ep .mc-icon {
+  display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; margin-bottom: 12px;
+  color: #fff; background: linear-gradient(135deg, #2563EB, #7C3AED); box-shadow: 0 10px 24px -12px var(--g3);
+}
+.ep .mc-icon .ic { width: 20px; height: 20px; }
+.ep .mc-title { font-size: 14px; font-weight: 700; margin-bottom: 4px; }
+.ep .mc-desc { font-size: 11px; color: var(--text-muted); line-height: 1.4; margin-bottom: 10px; }
+/* ── Callout ── */
+.ep .callout {
+  --tone: var(--signal);
+  padding: 11px 14px; border-radius: 12px; font-size: 12.5px; color: var(--text-muted);
+  background: color-mix(in srgb, var(--tone) 7%, var(--bg-card)); border: 1px solid color-mix(in srgb, var(--tone) 25%, var(--border));
+  border-left: 3px solid var(--tone);
+  margin-bottom: 14px;
+}
+.ep .callout strong { color: var(--ink); }
+.ep .callout-warn { --tone: var(--warn); }
+.ep .callout-fail { --tone: var(--fail); }
+/* ── Chart wrapper ── */
+.ep .chart-box {
+  background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px;
+  padding: 14px; position: relative;
+}
+.ep .chart-title { font-family: var(--mono); font-size: 11px; font-weight: 500; color: var(--text-muted); margin-bottom: 10px; }
+
+/* wide tables scroll inside their card instead of widening the page */
+.ep .section, .ep .card, .ep form, .ep .table-wrap { min-width: 0; max-width: 100%; }
+.ep .card { overflow-x: auto; }
+.ep #sig-canvas, .ep #wit-canvas { max-width: 100%; height: auto; }
+
+/* phones: one field per row (after the component rules so it wins) */
+@media (max-width: 700px) {
+  .ep .grid-2, .ep .grid-3, .ep .grid-4 { grid-template-columns: 1fr; }
+  .ep .form-row.col-2, .ep .form-row.col-3, .ep .form-row.col-4 { grid-template-columns: 1fr 1fr; }
+  .ep .page-title { font-size: 23px; }
+}
+@media (max-width: 420px) { .ep .form-row.col-2, .ep .form-row.col-3, .ep .form-row.col-4 { grid-template-columns: 1fr; } }

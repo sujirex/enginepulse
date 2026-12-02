@@ -1,0 +1,42 @@
+# EnginePulse — marine engine and electrical test suite (v2)
+
+Static Astro site for Cloudflare Pages, served at **enginepulse.sujikumar.com**. Records stay in the browser (`localStorage`), so nothing is sent to a server.
+
+## Modules
+
+| Page | What it records |
+|---|---|
+| Dashboard `/` | Vessel, engine, generator and survey details; module status; JSON backup and restore |
+| Commissioning `/commissioning/` | Pre-start checks, safety device trips, alarm tests, turning, first fire, fuel changeover |
+| D.G. Load Test `/dg-test/` | Step loads 0–110 % per set, regulation, governor throw-off/on, insulation |
+| Emergency Generator `/emergency-generator/` | Blackout auto-start (45 s), step load, governor, trips, insulation |
+| Main Switchboard `/switchboard/` | Bus-tie, dead bus, preferential trips, shore connection, protection |
+| Sea Trial `/sea-trial/` | Speed runs, performance, crash stop, cylinder balance, steering, vibration |
+| Long Trial `/long-trial/` | Endurance readings and trend chart |
+| Predictive `/predictive/` | Running hours, performance trends, overhaul forecast |
+| Surveyor Sign-off `/sign-off/` | Signature, signed certificate and combined trial report (PDF) |
+
+Each test page has a **Procedure, limits & diagram** panel: the procedure, every limit it applies with its source, and a live diagram (engine systems, generator transient against IACS bands, blackout timeline, switchboard single-line diagram, sea-trial gauges).
+
+**Tools** (`/tools/…`): load sharing and droop, insulation resistance to 40 °C, SFOC to ISO fuel, propeller law, Admiralty coefficient, measured-mile speed, steering gear timing, emergency generator fuel. **Reference**: user guide and Rules & Limits (`/limits/`).
+
+## Compatibility with v1
+
+The v1 pages (plain HTML) are carried over in `src/legacy/` and `public/js/pages/` with the same field names and the same `ep-*` storage keys, so records saved by v1 open unchanged and v1 JSON backups import. Old addresses (`/dgtest.html` …) redirect through `public/_redirects`. Inline `onclick` handlers became `data-on-*` attributes run by a small dispatcher in `public/js/common.js`, so the strict Content-Security-Policy can forbid inline code.
+
+Changes from v1: voltage regulation is judged to IACS UR E13 (±2.5 % main sets, ±3.5 % emergency sets); the steering limit reads as SOLAS states it (35° to 30° in 28 s); sea-trial, long-trial and emergency-generator table entries are now saved as you type; the combined report reads the right records for the D.G., emergency generator, sea trial and long trial sections.
+
+## Develop
+
+```bash
+npm ci
+npm run dev      # http://localhost:4321
+npm test         # calculations, tool specs, limits
+npm run build    # astro check + build + dist/_headers (CSP) + sitemap
+```
+
+## Cloudflare Pages
+
+Build command `npm run build`, output directory `dist`, environment variable `NODE_VERSION=22`.
+
+Limits follow SOLAS II-1, IACS UR M3 and E13, IMO MSC.137(76), IEEE 43 and ISO 3046-1 as listed on `/limits/`. Class society rules and maker's settings take precedence; this is a record and checking aid, not class approval.

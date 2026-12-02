@@ -1,0 +1,143 @@
+<div class="page-header">
+    <h1 class="page-title"><i data-ic="timer"></i> Long Trial / Endurance Run</h1>
+    <div class="page-sub">Continuous run at rated load · Periodic readings · Live trend chart · Certificate</div>
+  </div>
+<!--EP-HELP-->
+
+  <div id="vessel-strip"></div>
+
+  <!-- Setup -->
+  <div class="section">
+    <div class="section-title">A. Trial Setup</div>
+    <div class="card">
+      <div class="form-row col-4">
+        <div class="form-group"><label>Trial Duration</label>
+          <select id="lt-duration" data-on-change="updateSchedule()">
+            <option value="4">4 Hours</option>
+            <option value="6">6 Hours</option>
+            <option value="8">8 Hours</option>
+            <option value="12">12 Hours</option>
+            <option value="24">24 Hours</option>
+          </select>
+        </div>
+        <div class="form-group"><label>Reading Interval</label>
+          <select id="lt-interval" data-on-change="updateSchedule()">
+            <option value="30">Every 30 min</option>
+            <option value="60">Every 60 min</option>
+          </select>
+        </div>
+        <div class="form-group"><label>Target Load</label>
+          <select id="lt-load"><option>100% MCR</option><option>90% MCR (NCR)</option><option>85% MCR</option><option>75% MCR</option><option>110% (Overload)</option></select>
+        </div>
+        <div class="form-group"><label>Start Date & Time</label>
+          <input type="datetime-local" id="lt-start-dt"/>
+        </div>
+      </div>
+      <div class="form-row col-4">
+        <div class="form-group"><label>Target RPM</label><input type="number" id="lt-target-rpm" placeholder="105"/></div>
+        <div class="form-group"><label>Target Power (kW)</label><input type="number" id="lt-target-pwr" placeholder="8000"/></div>
+        <div class="form-group"><label>Max LO Temp Limit (°C)</label><input type="number" id="lt-lo-limit" value="80" placeholder="80"/></div>
+        <div class="form-group"><label>Max Exh Temp Limit (°C)</label><input type="number" id="lt-exh-limit" value="450" placeholder="450"/></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Progress -->
+  <div class="section">
+    <div class="section-title">B. Trial Progress</div>
+    <div class="grid-4">
+      <div class="stat-tile"><div class="stat-label">Elapsed</div><div class="stat-value" id="lt-elapsed">0h 0m</div></div>
+      <div class="stat-tile"><div class="stat-label">Readings Taken</div><div class="stat-value" id="lt-count">0</div></div>
+      <div class="stat-tile"><div class="stat-label">Avg RPM</div><div class="stat-value" id="lt-avg-rpm">—</div></div>
+      <div class="stat-tile"><div class="stat-label">Avg Power</div><div class="stat-value" id="lt-avg-pwr">—</div><div class="stat-sub">kW</div></div>
+    </div>
+  </div>
+
+  <!-- Quick Entry -->
+  <div class="section">
+    <div class="section-title">C. Quick Reading Entry</div>
+    <div class="callout">Fill in the current readings and click <strong>Add Reading</strong>. Time is auto-stamped.</div>
+    <div class="card">
+      <div class="form-row col-4">
+        <div class="form-group"><label>Time (auto)</label><input type="datetime-local" id="qe-time"/></div>
+        <div class="form-group"><label>RPM</label><input type="number" id="qe-rpm" placeholder=""/></div>
+        <div class="form-group"><label>Power (kW)</label><input type="number" id="qe-pwr" placeholder=""/></div>
+        <div class="form-group"><label>Speed (knots)</label><input type="number" id="qe-spd" step="0.1" placeholder=""/></div>
+      </div>
+      <div class="form-row col-4">
+        <div class="form-group"><label>Fuel Flow (kg/h)</label><input type="number" id="qe-fuel" step="0.1" placeholder=""/></div>
+        <div class="form-group"><label>Exh Avg (°C)</label><input type="number" id="qe-exh" placeholder=""/></div>
+        <div class="form-group"><label>LO Press (bar)</label><input type="number" id="qe-lop" step="0.1" placeholder=""/></div>
+        <div class="form-group"><label>LO Temp (°C)</label><input type="number" id="qe-lot" placeholder=""/></div>
+      </div>
+      <div class="form-row col-4">
+        <div class="form-group"><label>Coolant Temp (°C)</label><input type="number" id="qe-cool" placeholder=""/></div>
+        <div class="form-group"><label>T/C In (°C)</label><input type="number" id="qe-tcin" placeholder=""/></div>
+        <div class="form-group"><label>T/C Out (°C)</label><input type="number" id="qe-tcout" placeholder=""/></div>
+        <div class="form-group"><label>Charge Air (bar)</label><input type="number" id="qe-ca" step="0.01" placeholder=""/></div>
+      </div>
+      <div class="form-group"><label>Remarks</label><input type="text" id="qe-rem" placeholder="Any observations..."/></div>
+      <div class="btn-row">
+        <button class="btn btn-primary" data-on-click="addReading()">+ Add Reading</button>
+        <button class="btn btn-outline" data-on-click="autoStamp()"><i data-ic="clock"></i> Stamp Now</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Readings Log Table -->
+  <div class="section">
+    <div class="section-title">D. Readings Log</div>
+    <div class="card" style="padding:0">
+      <div class="table-wrap">
+        <table id="log-table">
+          <thead>
+            <tr>
+              <th>#</th><th>Date/Time</th><th>RPM</th><th>kW</th><th>kn</th>
+              <th>Fuel kg/h</th><th>Exh°C</th><th>LO bar</th><th>LO°C</th>
+              <th>Cool°C</th><th>T/C In</th><th>T/C Out</th><th>CA bar</th>
+              <th>Alarm</th><th>Remarks</th><th class="no-print"></th>
+            </tr>
+          </thead>
+          <tbody id="log-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Chart -->
+  <div class="section">
+    <div class="section-title">E. Trend Chart</div>
+    <div class="chart-box"><canvas id="lt-chart" height="100"></canvas></div>
+  </div>
+
+  <!-- Summary -->
+  <div class="section">
+    <div class="section-title">F. Trial Summary Statistics</div>
+    <div id="summary-grid" class="grid-4"></div>
+  </div>
+
+  <!-- Overall -->
+  <div class="section">
+    <div class="section-title">G. Trial Result & Certificate</div>
+    <div class="card">
+      <div class="form-row col-2">
+        <div><label>Overall Result</label>
+          <div style="margin-top:6px">
+            <label style="margin-right:8px;display:inline-flex;align-items:center;gap:5px"><input type="radio" name="lt-result" value="pass"/> <span class="badge badge-pass">Satisfactory</span></label>
+            <label style="display:inline-flex;align-items:center;gap:5px"><input type="radio" name="lt-result" value="fail"/> <span class="badge badge-fail">Unsatisfactory</span></label>
+          </div>
+        </div>
+        <div class="form-group"><label>Completion Date & Time</label><input type="datetime-local" id="lt-completionDt"/></div>
+      </div>
+      <div class="form-group" style="margin-top:10px"><label>Remarks</label><textarea id="lt-remarks" placeholder="Summary observations..."></textarea></div>
+    </div>
+  </div>
+
+  <div class="btn-row no-print">
+    <button class="btn btn-primary" data-on-click="saveAll()"><i data-ic="save"></i> Save</button>
+    <button class="btn btn-outline" data-on-click="markDone()">✓ Mark Complete</button>
+    <button class="btn btn-outline" data-on-click="exportLTExcel()"><i data-ic="sheet"></i> Export Excel</button>
+    <button class="btn btn-outline" data-on-click="window.print()"><i data-ic="printer"></i> Print / Certificate</button>
+    <button class="btn btn-danger" data-on-click="clearReadings()"><i data-ic="trash"></i> Clear Readings</button>
+    <a href="/sign-off/" class="btn btn-outline"><i data-ic="pen"></i> Sign-off</a>
+  </div>
