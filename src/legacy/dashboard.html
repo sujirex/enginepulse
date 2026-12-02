@@ -9,7 +9,7 @@
   <div class="section">
     <div class="section-title">Project Setup</div>
     <div class="card">
-      <form id="project-form">
+      <form id="project-form" autocomplete="off">
         <div class="form-row col-3">
           <div class="form-group"><label>Vessel Name</label><input type="text" name="vesselName" placeholder="MV Example"/></div>
           <div class="form-group"><label>IMO Number</label><input type="text" name="imo" placeholder="9000000"/></div>
@@ -87,22 +87,4 @@
     <div class="grid-4" id="stats-row"></div>
   </div>
 
-  <!-- Data Backup -->
-  <div class="section">
-    <div class="section-title">Data Backup &amp; Restore</div>
-    <div class="card">
-      <p style="color:var(--text-dim);font-size:13px;margin-bottom:14px">All EnginePulse data is stored in your browser's local storage. Export a backup before clearing your browser, switching devices, or sharing the project with another inspector.</p>
-      <div class="btn-row">
-        <button class="btn btn-primary" data-on-click="exportAllData()">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:16px;height:16px;vertical-align:-3px;margin-right:6px"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-          Export All Data (JSON)
-        </button>
-        <label class="btn btn-outline" style="cursor:pointer">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:16px;height:16px;vertical-align:-3px;margin-right:6px"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-          Import Backup (JSON)
-          <input type="file" accept=".json" style="display:none" data-on-change="importData(this.files[0])"/>
-        </label>
-      </div>
-      <p style="color:var(--text-dim);font-size:11px;margin-top:10px"><i data-ic="alert"></i> Importing will overwrite all current data and reload the page.</p>
-    </div>
-  </div>
+  <!-- v2.2: Data backup and restore moved to the Data management panel below -->

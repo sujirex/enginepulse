@@ -351,41 +351,92 @@ function toast(msg, type = 'info') {
   setTimeout(() => el.remove(), 3500);
 }
 
-// ── JSON Backup / Restore ───────────────────────────
-function exportAllData() {
-  const keys = [];
-  for (let i = 0; i < localStorage.length; i++) {
-    const k = localStorage.key(i);
-    if (k && k.startsWith('ep-')) keys.push(k);
-  }
-  const data = {};
-  keys.forEach(k => { try { data[k] = JSON.parse(localStorage.getItem(k)); } catch { data[k] = localStorage.getItem(k); } });
-  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
-  const url = URL.createObjectURL(blob);
+// ── JSON Backup / Restore (v2.2) ───────────────────
+// Which stored records belong to which module (keys without the "ep-" prefix; "x-" = prefix).
+const EP_DATA = {
+  commissioning: ['comm-form', 'fields-commissioning'],
+  dgtest: ['dg-form', 'gov-form-', 'meg-form-', 'dg-active-unit'],
+  emergencyGen: ['eg-', 'fields-emergencyGen'],
+  switchboard: ['sb-', 'fields-switchboard'],
+  seatrial: ['st-', 'fields-seatrial'],
+  longtrial: ['lt-', 'fields-longtrial'],
+  predictive: ['pred-', 'fields-predictive'],
+  signoff: ['signoff'],
+  project: ['project'],
+};
+const EP_TITLES = { commissioning: 'Commissioning', dgtest: 'D.G. Load Test', emergencyGen: 'Emergency Generator', switchboard: 'Main Switchboard', seatrial: 'Sea Trial', longtrial: 'Long Trial', predictive: 'Predictive', signoff: 'Surveyor Sign-off', project: 'Project', all: 'Full backup' };
+function epAllKeys() {
+  const out = [];
+  for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith('ep-')) out.push(k.slice(3)); }
+  return out;
+}
+/** Records of one module (without "ep-"); the sign-off lock flag is governed separately and never included */
+function epKeysOf(mod) {
+  const pre = EP_DATA[mod] || [];
+  return epAllKeys().filter((k) => k !== 'signoff-locked' && pre.some((p) => k === p || (p.endsWith('-') && k.startsWith(p)) || k.startsWith(p + '-')));
+}
+function epDownload(obj, filename) {
   const a = document.createElement('a');
-  const proj = getProject();
-  a.href = url; a.download = `EnginePulse_${proj.vesselName||'backup'}_${new Date().toISOString().slice(0,10)}.json`;
-  a.click(); URL.revokeObjectURL(url);
-  epAudit('export', 'backup exported');
-  toast('Data exported successfully', 'pass');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(obj, null, 2)], { type: 'application/json' }));
+  a.download = filename; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+function epFileName(scope) {
+  const v = (getProject().vesselName || 'vessel').replace(/[^\w-]+/g, '_');
+  const d = new Date(), p = (x) => String(x).padStart(2, '0');
+  return `EnginePulse_${v}_${scope}_${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}.json`;
+}
+function epPack(scope, keys) {
+  const u = epUser(), data = {};
+  keys.forEach((k) => { const raw = localStorage.getItem('ep-' + k); try { data['ep-' + k] = JSON.parse(raw); } catch { data['ep-' + k] = raw; } });
+  return { _meta: { app: 'EnginePulse', format: 2, scope, exported: new Date().toISOString(), vessel: getProject().vesselName || '', by: u ? u.name : '', role: u ? u.role : '', records: keys.length }, ...data };
+}
+function exportAllData(silent) {
+  const keys = epAllKeys(), name = epFileName('full');
+  epDownload(epPack('all', keys), name);
+  epAudit('export', `full backup (${keys.length} records) → ${name}`);
+  if (!silent) toast('Full backup downloaded', 'pass');
+  return name;
+}
+function epExportModule(mod) {
+  const keys = [...epKeysOf(mod), ...(mod in EP_DATA && mod !== 'signoff' && mod !== 'project' ? ['status-' + mod] : [])].filter((k) => localStorage.getItem('ep-' + k) != null);
+  if (!keys.length) { toast(`${EP_TITLES[mod]} has no saved data`, 'warn'); return; }
+  const name = epFileName(mod);
+  epDownload(epPack(mod, keys), name);
+  epAudit('export', `${keys.length} records → ${name}`, mod);
+  toast(`${EP_TITLES[mod]} exported`, 'pass');
 }
 
-function importData(file) {
+function importData(file, input) {
   if (!file) return;
+  const done = () => { if (input) input.value = ''; };
   const reader = new FileReader();
-  reader.onload = e => {
-    try {
-      const data = JSON.parse(e.target.result);
-      if (typeof data !== 'object') throw new Error('Invalid format');
-      Object.entries(data).forEach(([k, v]) => {
-        if (k.startsWith('ep-')) localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v));
-      });
-      epAudit('import', `backup imported (${Object.keys(data).length} records)`);
-      toast('Data imported — reloading…', 'pass');
-      setTimeout(() => location.reload(), 1000);
-    } catch { toast('Import failed: invalid JSON file', 'fail'); }
+  reader.onload = (e) => {
+    let data;
+    try { data = JSON.parse(e.target.result); } catch { toast('Restore failed: the file is not valid JSON', 'fail'); return done(); }
+    if (!data || typeof data !== 'object' || Array.isArray(data)) { toast('Restore failed: not an EnginePulse backup', 'fail'); return done(); }
+    const meta = data._meta || { scope: 'all' };                          // v1/v2.1 backups have no _meta: treat as full
+    const entries = Object.entries(data).filter(([k]) => k.startsWith('ep-') && k !== 'ep-user');
+    if ((meta.app && meta.app !== 'EnginePulse') || !entries.length || !(meta.scope === 'all' || meta.scope in EP_DATA)) { toast('Restore failed: not an EnginePulse backup', 'fail'); return done(); }
+    if (epLocked()) { toast('The record is signed and locked. The surveyor unlocks the sign-off before anything is restored.', 'fail'); return done(); }
+    const when = meta.exported ? new Date(meta.exported).toLocaleString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : 'unknown date';
+    const from = `${meta.vessel || 'unnamed vessel'}, exported ${when}${meta.by ? ' by ' + meta.by : ''}, ${entries.length} records`;
+    const full = meta.scope === 'all';
+    if (!confirm(full ? `Restore the full backup (${from})?\n\nAll EnginePulse data on this device is replaced. Your name, role and theme are kept.`
+                      : `Restore ${EP_TITLES[meta.scope]} (${from})?\n\nOnly the ${EP_TITLES[meta.scope]} data on this device is replaced.`)) return done();
+    if (full) epAllKeys().filter((k) => k !== 'user').forEach((k) => EP.remove(k));
+    else epKeysOf(meta.scope).concat(['status-' + meta.scope]).forEach((k) => EP.remove(k));
+    // v2.2: always store JSON (v1 wrote text values raw, so statuses were lost on restore)
+    entries.forEach(([k, v]) => { if (full || k === 'ep-status-' + meta.scope || epKeysOfName(meta.scope, k.slice(3))) localStorage.setItem(k, JSON.stringify(v)); });
+    epAudit('import', `${full ? 'full backup' : 'module file'} restored: ${from}`, full ? '' : meta.scope);
+    toast('Restored — reloading…', 'pass');
+    setTimeout(() => location.replace(location.pathname), 900);
   };
   reader.readAsText(file);
+}
+/** Does a stored key name belong to a module? (guards module files from writing other modules' data) */
+function epKeysOfName(mod, k) {
+  return k !== 'signoff-locked' && (EP_DATA[mod] || []).some((p) => k === p || (p.endsWith('-') && k.startsWith(p)) || k.startsWith(p + '-'));
 }
 
 // ── Module status dots for dashboard ────────────────

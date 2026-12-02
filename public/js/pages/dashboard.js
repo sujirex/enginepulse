@@ -40,20 +40,22 @@ function renderStats() {
 }
 
 function saveProj() {
+  if (epLocked()) { toast('Signed and locked: the project particulars are part of the signed record', 'fail'); return; }
   const form = document.getElementById('project-form');
   const data = {};
   new FormData(form).forEach((v,k) => data[k]=v);
   saveProject(data);
-  epAudit('project', 'project details saved');
+  epAudit('project', 'project details saved', 'project');
   document.getElementById('vessel-strip').innerHTML = buildVesselStrip();
   buildNavbar('dashboard');
   toast('Project saved', 'pass');
 }
 
 function clearProj() {
+  if (epLocked()) { toast('Signed and locked: the project particulars are part of the signed record', 'fail'); return; }
   if (!confirm('Clear all project data?')) return;
   EP.remove('project');
-  epAudit('reset', 'project details cleared');
+  epAudit('reset', 'project details cleared', 'project');
   document.getElementById('project-form').reset();
   document.getElementById('vessel-strip').innerHTML = '';
   toast('Project cleared');

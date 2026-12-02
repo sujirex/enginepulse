@@ -1,5 +1,7 @@
 ---
-/** v2.1 reference guide: quick start, statuses, roles, data, troubleshooting. Sits above the module-by-module guide. */
+/** v2.2 reference guide: quick start, statuses, lifecycle, roles, data management, troubleshooting. Sits above the module-by-module guide. */
+import Lifecycle from './Lifecycle.astro';
+import { howTo, exportsTable } from '../data/data-help';
 const statuses = [
   ['Pending', 'Nothing entered yet.'],
   ['In progress', 'Set automatically on the first entry in the module, and again if a completed module is edited.'],
@@ -7,13 +9,13 @@ const statuses = [
   ['Signed', 'Set when the surveyor finalises the sign-off. The module becomes read-only (export and print still work).'],
 ];
 const faq = [
-  ['My entries disappeared after a reload.', 'Records live in this browser. Private/incognito windows and "clear site data" wipe them. Use Export backup on the dashboard before trials and after each day, and Import to restore.'],
-  ['Can I work on two devices?', 'Not at the same time: each browser keeps its own copy. Export on one device and import on the other; the import replaces matching records.'],
+  ['My entries disappeared after a reload.', 'Records live in this browser. Private/incognito windows and "clear site data" wipe them. Use Export full backup (dashboard → Data management) before trials and after each day, and Restore from file to bring them back.'],
+  ['Can I work on two devices?', 'Not at the same time: each browser keeps its own copy. Export on one device and restore on the other. A full backup replaces all data on the receiving device; a module file replaces only that module.'],
   ['"Mark complete" does nothing.', 'A yellow notice lists what is missing: usually your name and role (dashboard → Team & roles), the overall result, or remarks for failed items.'],
   ['The sign-off will not finalise.', 'Only the Class surveyor role can finalise. The surveyor name, survey date and signature are required, and every selected test must be Complete.'],
   ['I need to correct a signed record.', 'The surveyor unlocks it on the Sign-off page and gives a reason (kept in the activity log). Signed tests return to Complete; correct, then finalise again.'],
   ['A badge says CHECK.', 'The reading is outside the class band or off the target load; the reason is written under the badge. The Rules & Limits page lists each limit and its source.'],
-  ['How do I repeat a test from scratch?', 'Dashboard → Reset data, pick the module, type RESET. Export a backup first: a reset cannot be undone.'],
+  ['Restore or Reset is refused.', 'The record is signed and locked. The class surveyor unlocks it on the Sign-off page first, giving a reason.'],
 ];
 ---
 <section class="gi">
@@ -36,6 +38,25 @@ const faq = [
       <p>Any role can enter data and mark modules complete. Only the <strong>Class surveyor</strong> can finalise or unlock a sign-off. Every status change, reset, import, export and sign-off is written to the activity log with the name and role. Roles are not passwords: they attribute work on this device, they do not secure it.</p>
     </div>
   </div>
+  <div class="card gi-wide">
+    <h2>Workflow diagram</h2>
+    <Lifecycle />
+  </div>
+  <div class="gi-grid">
+    <div class="card">
+      <h2>Reset, lock, unlock and start again</h2>
+      {howTo.map((h) => (<><h3>{h.q}</h3><ol>{h.steps.map((x) => <li>{x}</li>)}</ol>{h.note && <p class="gi-note">{h.note}</p>}</>))}
+    </div>
+    <div class="card">
+      <h2>Exports</h2>
+      <table><thead><tr><th>Export</th><th>Format</th><th>Where</th><th>Contains</th></tr></thead>
+        <tbody>{exportsTable.map(([a, b, c, d]) => <tr><td><strong>{a}</strong></td><td>{b}</td><td>{c}</td><td>{d}</td></tr>)}</tbody></table>
+      <h2 class="mt">What the lock covers</h2>
+      <p>After the surveyor finalises the sign-off, signed modules, the sign-off page and the project particulars are read-only. Reset and Restore are refused. Export, print and the PDF reports keep working. Only the class surveyor can unlock, and the reason is written to the activity log.</p>
+      <h2 class="mt">Backup files</h2>
+      <p>Backups are plain JSON with every reading, signature images and names. Keep them with the test records and share them only with the people on the project.</p>
+    </div>
+  </div>
   <div class="card">
     <h2>Questions and fixes</h2>
     <dl>{faq.map(([q, a]) => <><dt>{q}</dt><dd>{a}</dd></>)}</dl>
@@ -45,7 +66,12 @@ const faq = [
   .gi { margin-bottom: 28px; }
   .gi-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-bottom: 14px; }
   .gi .card { margin: 0; }
-  .gi h2 { font-size: 16px; margin: 0 0 10px; } .gi h2.mt { margin-top: 18px; }
+  .gi h2 { font-size: 16px; margin: 0 0 10px; }
+  .gi h3 { font-size: 14px; margin: 14px 0 6px; } .gi h3:first-of-type { margin-top: 4px; }
+  .gi .gi-note { font-size: 12.5px; color: var(--muted); margin: 4px 0 0; }
+  .gi-wide { margin-bottom: 14px; } .gi-wide .lc { border: 0; padding: 0; margin: 0; }
+  .gi .gi-grid + .card, .gi .card + .gi-grid { margin-top: 14px; }
+  .gi th { font-size: 12px; text-align: left; padding: 6px 8px; } .gi h2.mt { margin-top: 18px; }
   .gi ol { margin: 0; padding-left: 20px; font-size: 14px; } .gi li { margin-bottom: 7px; }
   .gi table td { font-size: 13.5px; padding: 7px 8px; vertical-align: top; } .gi table td:first-child { white-space: nowrap; }
   .gi p { font-size: 14px; color: var(--ink-2); margin: 0; }

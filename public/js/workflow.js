@@ -136,6 +136,7 @@ function epDgAutosave() {
 
 /* ---------- recalculate every badge from restored values (v1 showed them only after typing) ---------- */
 function epRecalcAll() {
+  if (!EP_TEST_MODULES.includes(EP_MODULE)) return;   // v2.2: on the dashboard this re-saved values the browser restored after a reset
   const r = epToastReady; epToastReady = false;
   try {
     document.querySelectorAll('.ep input, .ep select, .ep textarea').forEach((el) => {

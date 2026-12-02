@@ -1,0 +1,83 @@
+---
+/** Module lifecycle diagram: states, transitions, who may trigger them, and the data actions available at any time. */
+const states = [
+  { k: 'pending', x: 30, t: 'Pending', d: 'nothing entered' },
+  { k: 'wip', x: 270, t: 'In progress', d: 'readings being entered' },
+  { k: 'done', x: 510, t: 'Complete', d: 'result set, can be edited' },
+  { k: 'signed', x: 750, t: 'Signed · locked', d: 'read-only' },
+];
+const W = 180, Y = 120, H = 74;
+---
+<figure class="lc">
+  <svg class="dg lc-svg" viewBox="0 0 960 430" role="img" aria-label="Module lifecycle: Pending, In progress, Complete, Signed, with reset, reopen, unlock and export">
+    <defs>
+      <marker id="lc-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="lc-head" /></marker>
+      <marker id="lc-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="lc-head-r" /></marker>
+    </defs>
+
+    <!-- forward transitions -->
+    <path d="M210 145 H268" class="lc-fwd" marker-end="url(#lc-a)" />
+    <text x="239" y="108" class="mid small">first entry</text><text x="239" y="122" class="mid cap">automatic</text>
+    <path d="M450 145 H508" class="lc-fwd" marker-end="url(#lc-a)" />
+    <text x="479" y="94" class="mid small">Mark complete</text><text x="479" y="108" class="mid cap">name + role, result,</text><text x="479" y="120" class="mid cap">FAIL remarks</text>
+    <path d="M690 145 H748" class="lc-fwd" marker-end="url(#lc-a)" />
+    <text x="719" y="94" class="mid small">Finalise</text><text x="719" y="108" class="mid cap">surveyor only,</text><text x="719" y="120" class="mid cap">signature</text>
+
+    <!-- backward transitions -->
+    <path d="M560 194 C560 238 400 238 400 196" class="lc-back" marker-end="url(#lc-a)" />
+    <text x="480" y="254" class="mid small">edit, or Reopen on the dashboard</text>
+    <path d="M850 194 C850 240 645 240 640 196" class="lc-back" marker-end="url(#lc-a)" />
+    <text x="770" y="256" class="mid small">Unlock + reason</text><text x="770" y="270" class="mid cap">surveyor only</text>
+
+    <!-- reset -->
+    <path d="M300 194 V300 H140 V196" class="lc-reset" marker-end="url(#lc-r)" />
+    <path d="M675 194 V300 H300" class="lc-reset" />
+    <text x="220" y="292" class="mid small lc-rt">Reset (type RESET)</text>
+    <path d="M905 194 V300 H720" class="lc-blocked" />
+    <text x="812" y="316" class="mid cap">reset blocked while locked</text>
+
+    <!-- states -->
+    {states.map((s) => (
+      <g class={`lc-st lc-${s.k}`}>
+        <rect x={s.x} y={Y} width={W} height={H} rx="12" />
+        <text x={s.x + 16} y={Y + 30} class="lc-t">{s.t}</text>
+        <text x={s.x + 16} y={Y + 52} class="cap">{s.d}</text>
+        <circle cx={s.x + W - 22} cy={Y + 24} r="15" class="lc-cn" />
+        <text x={s.x + W - 22} y={Y + 29} class="mid lc-cnt" data-lc-count={s.k}>0</text>
+      </g>
+    ))}
+    <text x="30" y="40" class="lc-h">Each test module moves through four states</text>
+    <text x="30" y="62" class="cap">The number on each state is how many of the 7 test modules are in it now.</text>
+
+    <!-- data lane -->
+    <rect x="30" y="330" width="900" height="86" rx="12" class="lc-lane" />
+    <text x="50" y="356" class="small lc-strong">At any time, from Data management</text>
+    <text x="50" y="378" class="small">Export: full backup · one module · activity log CSV.   Restore: full backup replaces all, module file replaces that module.</text>
+    <text x="50" y="400" class="small">Start a new project: download the archive, then clear everything and start a fresh activity log.</text>
+  </svg>
+  <figcaption>Locked means signed off: fields are read-only and reset and restore are refused, but export and print still work.</figcaption>
+</figure>
+
+<style is:global>
+  .lc { margin: 0 0 18px; padding: 12px 14px; border: 1px solid var(--border); border-radius: 14px; background: var(--card); }
+  .lc-svg { max-height: none; }
+  .lc figcaption { color: var(--muted); font-size: 12.5px; margin-top: 4px; }
+  .lc-st rect { stroke-width: 1.6; }
+  .lc-pending rect { fill: var(--plate); stroke: var(--border-2); }
+  .lc-wip rect { fill: var(--warn-tint); stroke: var(--warn); }
+  .lc-done rect { fill: var(--pass-tint); stroke: var(--pass); }
+  .lc-signed rect { fill: var(--action-tint); stroke: var(--action); }
+  .dg text.lc-t { font-size: 15px; font-weight: 700; }
+  .dg text.lc-h { font-size: 16px; font-weight: 700; }
+  .dg text.lc-strong { font-weight: 700; }
+  .lc-cn { fill: var(--card); stroke: var(--border-2); }
+  .dg text.lc-cnt { font: 700 13px var(--font-mono); }
+  .lc-fwd { fill: none; stroke: var(--action); stroke-width: 2.2; }
+  .lc-back { fill: none; stroke: var(--ink-2); stroke-width: 1.6; stroke-dasharray: 6 4; }
+  .lc-reset { fill: none; stroke: var(--fail); stroke-width: 1.8; }
+  .lc-blocked { fill: none; stroke: var(--faint); stroke-width: 1.4; stroke-dasharray: 2 4; }
+  .dg text.lc-rt { fill: var(--fail-ink); }
+  .lc-head { fill: var(--action); } .lc-head-r { fill: var(--fail); }
+  .lc-lane { fill: var(--plate); stroke: var(--border); }
+  @media (max-width: 700px) { .lc { overflow-x: auto; } .lc-svg { min-width: 680px; } }
+</style>

@@ -47,3 +47,13 @@ Limits follow SOLAS II-1, IACS UR M3 and E13, IMO MSC.137(76), IEEE 43 and ISO 3
 - Roles (test engineer, owner's superintendent, class surveyor), an activity log with CSV export, and a responsibility map on the dashboard. Only the surveyor role can finalise or unlock a sign-off; unlocking asks for a reason. Signed modules are read-only.
 - Reset a single module or everything from the dashboard (type RESET; blocked for signed modules).
 - Fixes: D.G. set readings and megger values were not restored per set; D.G. step result now checks kW against target, voltage ±2.5 % and frequency ±5 % instead of always showing OK; overload checked on kW; emergency-generator load rows checked; switchboard, emergency-generator and sea-trial fields without names are now saved; badges recalculate when a page opens; sea-trial speed uses the mean of means; long-trial alarms use the limits you set; predictive maintenance forecast no longer marks every passed interval as due; witness signature kept; chart colours restored.
+
+## v2.2 (data management)
+
+- **Workflow diagram** on the dashboard and in the user guide: the four module states (Pending, In progress, Complete, Signed and locked), what moves a module between them, who may do it, and live counts.
+- **Data management** panel on the dashboard: every module with status, record count and size, last change, and Open / Export / Reopen / Reset actions.
+- **Reset** of one module, a single D.G. set, the sign-off, or everything. It shows what will be cleared before you confirm. Signed modules, the sign-off and the project particulars cannot be reset or edited while locked.
+- **Export**: full backup or one module, as JSON with a header (vessel, time, who exported it, record count). The activity log exports as CSV.
+- **Restore** shows what the file holds and asks before replacing anything. A full backup replaces all data on the device; a module file replaces only that module. Restore is refused while the record is locked.
+- **Start a new project**: download the archive, then clear all data and start a fresh activity log. Name, role and theme are kept.
+- Fixes: restoring a backup lost every module status and the active D.G. set (text values were written without JSON encoding). Switching to a D.G. set with no readings left the previous set's readings on screen, and they were then saved into the new set.

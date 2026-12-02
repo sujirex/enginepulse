@@ -1,5 +1,7 @@
 ---
-/** Dashboard v2.1: workflow, responsibility map, team & roles, activity log, data reset. */
+/** Dashboard v2.2: workflow, lifecycle diagram, responsibility map, team & roles, activity log, data management. */
+import Lifecycle from './Lifecycle.astro';
+import { howTo, exportsTable } from '../data/data-help';
 const stages = [
   { n: 1, t: 'Project set-up', d: 'Vessel, engine and generator particulars', who: 'Test engineer' },
   { n: 2, t: 'Tests in progress', d: 'Modules move to In progress on the first entry', who: 'Test engineer' },
@@ -14,7 +16,8 @@ const raci = [
   ['Witness tests', 'C', 'R', 'R'],
   ['Finalise sign-off and lock', 'I', 'C', 'A'],
   ['Unlock a finalised record (with reason)', 'I', 'C', 'A'],
-  ['Reset module data', 'R', 'A', 'I'],
+  ['Reset or reopen module data', 'R', 'A', 'I'],
+  ['Restore a backup or start a new project', 'R', 'A', 'I'],
 ];
 ---
 <section class="ep-dash" id="workflow">
@@ -24,6 +27,8 @@ const raci = [
       <li data-stage={s.n}><span class="n">{s.n}</span><strong>{s.t}</strong><small>{s.d}</small><em>{s.who}</em><b class="count" data-stage-count={s.n}></b></li>
     ))}
   </ol>
+
+  <Lifecycle />
 
   <div class="ep-dash-grid">
     <div class="card" id="team">
@@ -52,19 +57,64 @@ const raci = [
       <div class="table-wrap audit"><table><thead><tr><th>When</th><th>Who</th><th>Module</th><th>What</th></tr></thead><tbody data-audit></tbody></table></div>
     </div>
 
-    <div class="card">
-      <div class="card-head"><h3>Reset data</h3></div>
-      <p class="muted">Clears saved readings so a test can be repeated. Export a backup first; a reset cannot be undone. Signed modules must be unlocked by the surveyor before they can be reset.</p>
+  </div>
+
+  <div class="section-title" id="data">Data management</div>
+  <div class="card ep-dm">
+    <div class="card-head"><h3>Saved data by module</h3><span class="badge badge-na" data-dm-lock>not locked</span></div>
+    <p class="muted">Everything is saved in this browser only. Export keeps a copy; Reopen sends a completed module back to In progress; Reset clears it.</p>
+    <div class="table-wrap"><table class="dm-table">
+      <thead><tr><th>Module</th><th>Status</th><th>Records</th><th>Last change</th><th>Actions</th></tr></thead>
+      <tbody data-dm-rows></tbody>
+    </table></div>
+  </div>
+
+  <div class="ep-dash-grid">
+    <div class="card" id="reset">
+      <div class="card-head"><h3>Reset</h3></div>
+      <p class="muted">Clears saved readings so a test can be repeated. Export first: a reset cannot be undone. Signed modules must be unlocked by the surveyor before they can be reset.</p>
       <div class="form-row col-2">
-        <div class="form-group"><label for="ep-reset-mod">Module</label>
+        <div class="form-group"><label for="ep-reset-mod">What to clear</label>
           <select id="ep-reset-mod">
-            <option value="commissioning">Commissioning</option><option value="dgtest">D.G. Load Test (all sets)</option><option value="emergencyGen">Emergency Generator</option>
-            <option value="switchboard">Main Switchboard</option><option value="seatrial">Sea Trial</option><option value="longtrial">Long Trial</option>
-            <option value="predictive">Predictive</option><option value="signoff">Surveyor Sign-off</option><option value="__all">Everything (project, all modules, log kept)</option>
+            <option value="commissioning">Commissioning</option>
+            <optgroup label="D.G. Load Test"><option value="dgtest">All D.G. sets</option><option value="dg:dg1">D.G. set No.1 only</option><option value="dg:dg2">D.G. set No.2 only</option><option value="dg:dg3">D.G. set No.3 only</option></optgroup>
+            <option value="emergencyGen">Emergency Generator</option><option value="switchboard">Main Switchboard</option><option value="seatrial">Sea Trial</option><option value="longtrial">Long Trial</option>
+            <option value="predictive">Predictive</option><option value="signoff">Surveyor Sign-off (signature and selections)</option><option value="__all">All modules and project data (activity log kept)</option>
           </select></div>
         <div class="form-group"><label for="ep-reset-confirm">Type RESET to confirm</label><input id="ep-reset-confirm" type="text" autocomplete="off" placeholder="RESET" /></div>
       </div>
-      <div class="btn-row"><button class="btn btn-outline" type="button" data-backup>Export backup</button><button class="btn btn-danger" type="button" data-reset>Reset</button></div>
+      <p class="fine" data-reset-preview></p>
+      <div class="btn-row"><button class="btn btn-danger" type="button" data-reset>Reset</button></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><h3>Export and restore</h3></div>
+      <p class="muted">A full backup holds every module, the project, signatures, statuses and the activity log.</p>
+      <div class="btn-row"><button class="btn btn-primary" type="button" data-backup>Export full backup</button>
+        <label class="btn btn-outline dm-file">Restore from file<input type="file" accept=".json,application/json" data-restore /></label></div>
+      <p class="fine">Restoring a full backup replaces all data on this device (your name, role and theme are kept). A module file replaces only that module. Restore is refused while the record is signed and locked, unless you are the class surveyor.</p>
+
+      <div class="card-head mt"><h3>Start a new project</h3></div>
+      <p class="muted">For the next vessel. Clears all data and the activity log after you have downloaded the archive.</p>
+      <div class="form-row col-2">
+        <div class="form-group"><label>Step 1</label><button class="btn btn-outline" type="button" data-new-archive>1. Download archive</button></div>
+        <div class="form-group"><label for="ep-new-confirm">Step 2: type NEW</label><input id="ep-new-confirm" type="text" autocomplete="off" placeholder="NEW" disabled /></div>
+      </div>
+      <div class="btn-row"><button class="btn btn-danger" type="button" data-new-start disabled>2. Clear and start</button></div>
+    </div>
+  </div>
+
+  <div class="ep-dash-grid">
+    <div class="card">
+      <div class="card-head"><h3>How to</h3></div>
+      {howTo.map((h) => (
+        <details class="dm-how"><summary>{h.q}</summary><ol>{h.steps.map((s) => <li>{s}</li>)}</ol>{h.note && <p class="fine">{h.note}</p>}</details>
+      ))}
+    </div>
+    <div class="card">
+      <div class="card-head"><h3>What each export contains</h3></div>
+      <div class="table-wrap"><table class="dm-exp"><thead><tr><th>Export</th><th>Format</th><th>Where</th><th>Contains</th></tr></thead>
+        <tbody>{exportsTable.map(([a, b, c, d]) => <tr><td><strong>{a}</strong></td><td>{b}</td><td>{c}</td><td>{d}</td></tr>)}</tbody></table></div>
     </div>
   </div>
 </section>
@@ -88,5 +138,29 @@ const raci = [
   .raci td, .raci th { text-align: center; } .raci td:first-child, .raci th:first-child { text-align: left; }
   .raci .r-R { color: var(--action); font-weight: 700; } .raci .r-A { color: var(--pass); font-weight: 700; } .raci .r-C, .raci .r-I { color: var(--muted); }
   .audit { max-height: 280px; overflow-y: auto; } .audit td { font-size: 12.5px; vertical-align: top; } .audit td:first-child { white-space: nowrap; font-family: var(--font-mono); font-size: 11.5px; }
+  .ep .badge-info { --tone: var(--action); }
+  .ep-dash-grid > .card:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  #data.section-title { margin-top: 30px; }
+  .ep-dm { margin-bottom: 14px; }
+  .dm-table .dm-del:not(:disabled) { color: var(--fail-ink); border-color: var(--fail-line); }
+  .dm-table td { vertical-align: middle; font-size: 13.5px; } .dm-table td:nth-child(3), .dm-table td:nth-child(4) { font-family: var(--font-mono); font-size: 12px; white-space: nowrap; }
+  .dm-table .acts { display: flex; flex-wrap: wrap; gap: 6px; } .dm-table .btn { padding: 5px 10px; font-size: 12.5px; }
+  .dm-file { position: relative; cursor: pointer; } .dm-file input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; }
+  .ep-dash .card-head.mt { margin-top: 20px; }
+  .ep-dash-grid + .ep-dash-grid { margin-top: 14px; }
+  .dm-how { border-top: 1px solid var(--border); padding: 9px 0; } .dm-how:first-of-type { border-top: 0; }
+  .dm-how summary { cursor: pointer; font-weight: 650; font-size: 14px; }
+  .dm-how ol { margin: 8px 0 0; padding-left: 20px; font-size: 13.5px; color: var(--ink-2); } .dm-how li { margin-bottom: 5px; }
+  .dm-exp td { font-size: 13px; vertical-align: top; } .dm-exp td:nth-child(2) { white-space: nowrap; }
+  .ep-dash .btn:disabled { opacity: .45; cursor: not-allowed; }
+  @media (max-width: 700px) {
+    .dm-table thead { display: none; }
+    .dm-table, .dm-table tbody, .dm-table tr, .dm-table td { display: block; }
+    .dm-table tr { padding: 12px 12px; border-bottom: 1px solid var(--border); }
+    .dm-table td { border: 0 !important; padding: 2px 0 !important; }
+    .dm-table td:nth-child(2), .dm-table td:nth-child(3), .dm-table td:nth-child(4) { display: inline-block; margin-right: 12px; }
+    .dm-table td:nth-child(4):not(:empty)::before { content: 'last: '; color: var(--faint); }
+    .dm-table td:last-child { margin-top: 8px; }
+  }
   @media (max-width: 1000px) { .ep-flow { grid-template-columns: 1fr; } .ep-flow li:not(:last-child)::after { right: auto; left: 22px; top: auto; bottom: -9px; transform: rotate(135deg); } .ep-dash-grid { grid-template-columns: 1fr; } }
 </style>

@@ -57,7 +57,12 @@ renderChecklist('parallel-list', PARALLEL, 'par');
 renderChecklist('addl-list', ADDL, 'add');
 
 // v2.1: the load table is per set; v1 always refilled it from the shared record, so set readings vanished on reload
-function epUnitSaved() { return EP.load('dg-form-' + EP.load('dg-active-unit', 'dg1'), null) || saved; }
+function epUnitSaved() {
+  const u = EP.load('dg-active-unit', 'dg1'), rec = EP.load('dg-form-' + u, null);
+  if (rec) return rec;
+  // v2.2: v1 kept one shared record; use it only for set No.1, and only before any set has its own record
+  return u === 'dg1' && !['dg1', 'dg2', 'dg3'].some((x) => EP.load('dg-form-' + x, null)) ? saved : {};
+}
 function renderLoadTable() {
   const us = epUnitSaved();
   document.getElementById('load-body').innerHTML = STEPS.map((s,i) => {
@@ -188,8 +193,9 @@ function markDone() { saveDG(); setModuleStatus('dgtest','done'); toast('D.G. Te
 
 // ── Per-DG unit switching ──────────────────────────
 let currentDG = EP.load('dg-active-unit','dg1');
+let epDgLoaded = false;   // v2.2: on page open the screen is still empty; saving it first wiped the set's megger, governor and remarks
 function switchDG(unit) {
-  saveDGUnit(); // v2.1: save the open set to its own record (v1 saved it to the shared one)
+  if (epDgLoaded) saveDGUnit(); // v2.1: save the open set to its own record (v1 saved it to the shared one)
   currentDG = unit;
   EP.save('dg-active-unit', unit);
   document.querySelectorAll('.dg-tab').forEach(b => {
@@ -198,7 +204,11 @@ function switchDG(unit) {
   const labels = { dg1:'DG No.1', dg2:'DG No.2', dg3:'DG No.3' };
   document.getElementById('dg-unit-label').textContent = `(${labels[unit]||unit})`;
   // reload saved data for this unit
-  const unitSaved = EP.load('dg-form-'+unit, {});
+  const unitSaved = epUnitSaved();
+  // v2.2: clear the previous set's readings first; v1 left them on screen and the next save copied them into this set
+  document.querySelectorAll('.ep input[type=radio]').forEach(r => { if (!r.closest('.ep-help')) r.checked = false; });
+  ['dg-date','dg-location','dg-remarks','dg-ambient','parallel-remarks','dg-completionDt'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+  document.querySelectorAll('#gov-form [name], #meg-form [name]').forEach(el => { el.value = ''; });
   Object.entries(unitSaved).forEach(([k,v]) => {
     const el = document.getElementById(k) || document.querySelector(`[name="${k}"]`);
     if (!el) return;
@@ -211,6 +221,7 @@ function switchDG(unit) {
   const megSaved = EP.load('meg-form-'+unit, {});
   document.querySelectorAll('#meg-form [name]').forEach(el => { if(megSaved[el.name]) el.value=megSaved[el.name]; });
   renderLoadTable(); recalc();
+  epDgLoaded = true;
   toast(`Switched to ${labels[unit]}`, 'info');
 }
 // Override saveDG to save per-unit
