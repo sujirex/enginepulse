@@ -37,6 +37,8 @@ const ADDL = [
 ];
 
 const saved = EP.load('dg-form', {});
+// v2.1: megger inputs had no names, so their readings were never saved
+document.querySelectorAll('#meg-form .meg-val').forEach((el, i) => { if (!el.name) el.name = 'meg_' + i; });
 
 function renderChecklist(containerId, items, prefix) {
   document.getElementById(containerId).innerHTML = items.map((item,i) => {
@@ -54,9 +56,12 @@ function renderChecklist(containerId, items, prefix) {
 renderChecklist('parallel-list', PARALLEL, 'par');
 renderChecklist('addl-list', ADDL, 'add');
 
+// v2.1: the load table is per set; v1 always refilled it from the shared record, so set readings vanished on reload
+function epUnitSaved() { return EP.load('dg-form-' + EP.load('dg-active-unit', 'dg1'), null) || saved; }
 function renderLoadTable() {
+  const us = epUnitSaved();
   document.getElementById('load-body').innerHTML = STEPS.map((s,i) => {
-    const p = k => saved[`ls_${i}_${k}`]||'';
+    const p = k => us[`ls_${i}_${k}`]||'';
     return `<tr>
       <td><strong>${i+1}</strong></td>
       <td><strong style="color:var(--teal-br)">${s.pct}%</strong><br><span style="font-size:10px;color:var(--text-dim)">${s.label}</span></td>
@@ -90,10 +95,17 @@ function recalc() {
     const pf  = kva ? (kw/kva) : 0;
     document.getElementById(`kva_${i}`).textContent = kva ? kva.toFixed(1) : '—';
     document.getElementById(`pfc_${i}`).textContent = pf  ? pf.toFixed(3)  : '—';
-    // Pass/fail: overload step can run 1hr; others unlimited
-    const res = kva > 0
-      ? `<span class="badge badge-pass">OK</span>`
-      : `<span class="badge badge-pending">—</span>`;
+    // v2.1: a real check per step: kW near target, voltage and frequency inside the class bands
+    const rKW = parseFloat(document.getElementById('rated-kw')?.value)||0;
+    const rV  = parseFloat(document.getElementById('rated-v')?.value)||0;
+    const rHz = parseFloat(document.getElementById('rated-hz')?.value)||0;
+    const why = [];
+    if (rKW && kw && s.pct > 0 && Math.abs(kw - rKW*s.pct/100) > rKW*0.05) why.push(`kW off target ${(rKW*s.pct/100).toFixed(0)}`);
+    if (rV && v && Math.abs(v - rV)/rV*100 > 2.5) why.push('V outside ±2.5 %');
+    if (rHz && hz && Math.abs(hz - rHz)/rHz*100 > 5) why.push('Hz outside ±5 %');
+    const res = !(kw || v || hz) ? `<span class="badge badge-pending">—</span>`
+      : why.length ? `<span class="badge badge-fail" title="${why.join(', ')}">CHECK</span><div style="font-size:11px;color:var(--fail);margin-top:3px">${why.join('<br>')}</div>`
+      : (rKW && rV) ? `<span class="badge badge-pass">OK</span>` : `<span class="badge badge-na" title="Enter rated kW and V to check">no rated data</span>`;
     document.getElementById(`res_${i}`).innerHTML = res;
     kvas.push(kva.toFixed(1)); kws.push(kw); freqs.push(hz); volts.push(v);
   });
@@ -129,7 +141,9 @@ function recalc() {
   document.getElementById('fl-kva').textContent = flKVA ? flKVA.toFixed(1) : '—';
   document.getElementById('ol-kva').textContent = olKVA ? olKVA.toFixed(1) : '—';
   const rKVA = parseFloat(document.getElementById('rated-kva')?.value)||0;
-  document.getElementById('ol-badge').innerHTML = (olKVA && rKVA) ? passFailBadge(olKVA >= rKVA*1.1*0.95, '110% OK') : '';
+  // v2.1: overload is 110 % of rated power (kW), held for the stated time
+  const rKWo = parseFloat(document.getElementById('rated-kw')?.value)||0;
+  document.getElementById('ol-badge').innerHTML = (olKW && rKWo) ? passFailBadge(olKW >= rKWo*1.1*0.98, olKW >= rKWo*1.1*0.98 ? '110 % reached' : 'below 110 %') : (olKVA && rKVA) ? passFailBadge(olKVA >= rKVA*1.1*0.98, '110 % kVA') : '';
 
   // Chart
   const labels = STEPS.map(s=>s.pct+'%');
@@ -175,7 +189,7 @@ function markDone() { saveDG(); setModuleStatus('dgtest','done'); toast('D.G. Te
 // ── Per-DG unit switching ──────────────────────────
 let currentDG = EP.load('dg-active-unit','dg1');
 function switchDG(unit) {
-  saveDG(); // save current before switching
+  saveDGUnit(); // v2.1: save the open set to its own record (v1 saved it to the shared one)
   currentDG = unit;
   EP.save('dg-active-unit', unit);
   document.querySelectorAll('.dg-tab').forEach(b => {
@@ -205,7 +219,7 @@ function saveDGUnit() {
   const data = { ...EP.load('dg-form-'+currentDG,{}) };
   document.querySelectorAll('#load-body input, #load-body select').forEach(el => { if(el.name) data[el.name]=el.value; });
   document.querySelectorAll('input[type=radio]:checked').forEach(r => data[r.name]=r.value);
-  ['dg-set','dg-date','dg-location','dg-remarks','dg-ambient','rated-kva','rated-kw','rated-v','rated-hz','rated-pf','rated-rpm'].forEach(id => {
+  ['dg-set','dg-date','dg-location','dg-remarks','dg-ambient','rated-kva','rated-kw','rated-v','rated-hz','rated-pf','rated-rpm','load-type','parallel-remarks','dg-completionDt'].forEach(id => {
     const el = document.getElementById(id); if(el) data[id]=el.value;
   });
   EP.save('dg-form-'+currentDG, data);

@@ -1,0 +1,92 @@
+---
+/** Dashboard v2.1: workflow, responsibility map, team & roles, activity log, data reset. */
+const stages = [
+  { n: 1, t: 'Project set-up', d: 'Vessel, engine and generator particulars', who: 'Test engineer' },
+  { n: 2, t: 'Tests in progress', d: 'Modules move to In progress on the first entry', who: 'Test engineer' },
+  { n: 3, t: 'Mark complete', d: 'Allowed only when the overall result is set and failures are explained', who: 'Test engineer' },
+  { n: 4, t: 'Review', d: 'Owner\'s superintendent checks results and remarks', who: 'Superintendent' },
+  { n: 5, t: 'Sign-off', d: 'Surveyor signs; selected tests become Signed and read-only', who: 'Class surveyor' },
+];
+const raci = [
+  ['Project and vessel data', 'R', 'C', 'I'],
+  ['Run tests and enter readings', 'R', 'C', 'I'],
+  ['Mark a module complete', 'R', 'A', 'I'],
+  ['Witness tests', 'C', 'R', 'R'],
+  ['Finalise sign-off and lock', 'I', 'C', 'A'],
+  ['Unlock a finalised record (with reason)', 'I', 'C', 'A'],
+  ['Reset module data', 'R', 'A', 'I'],
+];
+---
+<section class="ep-dash" id="workflow">
+  <div class="section-title">Workflow</div>
+  <ol class="ep-flow">
+    {stages.map((s) => (
+      <li data-stage={s.n}><span class="n">{s.n}</span><strong>{s.t}</strong><small>{s.d}</small><em>{s.who}</em><b class="count" data-stage-count={s.n}></b></li>
+    ))}
+  </ol>
+
+  <div class="ep-dash-grid">
+    <div class="card" id="team">
+      <div class="card-head"><h3>Team &amp; roles</h3><span class="badge badge-na" data-user-badge>not set</span></div>
+      <p class="muted">Who is entering data on this device. Every status change, reset and sign-off is logged with this name.</p>
+      <div class="form-row col-2">
+        <div class="form-group"><label for="ep-user-name">Your name</label><input id="ep-user-name" type="text" autocomplete="name" placeholder="e.g. A. Kumar" /></div>
+        <div class="form-group"><label for="ep-user-role">Role</label>
+          <select id="ep-user-role"><option value="engineer">Test engineer (yard)</option><option value="superintendent">Owner's superintendent</option><option value="surveyor">Class surveyor</option></select></div>
+      </div>
+      <div class="btn-row"><button class="btn btn-primary" type="button" data-user-save>Save</button></div>
+      <p class="fine">Roles attribute work; they are not passwords. Anyone using this browser can change them, so keep the device with the person responsible.</p>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><h3>Responsibility map</h3></div>
+      <div class="table-wrap"><table class="raci">
+        <thead><tr><th>Activity</th><th>Test engineer</th><th>Superintendent</th><th>Surveyor</th></tr></thead>
+        <tbody>{raci.map(([a, ...r]) => <tr><td>{a}</td>{r.map((x) => <td class={`r-${x}`}>{x}</td>)}</tr>)}</tbody>
+      </table></div>
+      <p class="fine">R does it · A approves · C consulted · I informed. In the app, only a Class surveyor can finalise or unlock a sign-off.</p>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><h3>Activity log</h3><button class="btn btn-outline" type="button" data-audit-csv>CSV</button></div>
+      <div class="table-wrap audit"><table><thead><tr><th>When</th><th>Who</th><th>Module</th><th>What</th></tr></thead><tbody data-audit></tbody></table></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><h3>Reset data</h3></div>
+      <p class="muted">Clears saved readings so a test can be repeated. Export a backup first; a reset cannot be undone. Signed modules must be unlocked by the surveyor before they can be reset.</p>
+      <div class="form-row col-2">
+        <div class="form-group"><label for="ep-reset-mod">Module</label>
+          <select id="ep-reset-mod">
+            <option value="commissioning">Commissioning</option><option value="dgtest">D.G. Load Test (all sets)</option><option value="emergencyGen">Emergency Generator</option>
+            <option value="switchboard">Main Switchboard</option><option value="seatrial">Sea Trial</option><option value="longtrial">Long Trial</option>
+            <option value="predictive">Predictive</option><option value="signoff">Surveyor Sign-off</option><option value="__all">Everything (project, all modules, log kept)</option>
+          </select></div>
+        <div class="form-group"><label for="ep-reset-confirm">Type RESET to confirm</label><input id="ep-reset-confirm" type="text" autocomplete="off" placeholder="RESET" /></div>
+      </div>
+      <div class="btn-row"><button class="btn btn-outline" type="button" data-backup>Export backup</button><button class="btn btn-danger" type="button" data-reset>Reset</button></div>
+    </div>
+  </div>
+</section>
+<script is:inline src="/js/dashboard-extras.js"></script>
+
+<style is:global>
+  .ep-dash { margin-top: 30px; }
+  .ep-flow { list-style: none; margin: 0 0 22px; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; counter-reset: s; }
+  .ep-flow li { position: relative; display: grid; gap: 3px; padding: 14px 14px 12px; border: 1px solid var(--border); border-radius: 14px; background: var(--card); box-shadow: var(--shadow); }
+  .ep-flow li:not(:last-child)::after { content: ''; position: absolute; right: -9px; top: 50%; width: 8px; height: 8px; border-top: 2px solid var(--action); border-right: 2px solid var(--action); transform: translateY(-50%) rotate(45deg); background: var(--bg); z-index: 1; }
+  .ep-flow .n { width: 24px; height: 24px; border-radius: 50%; display: inline-grid; place-items: center; background: var(--action); color: var(--on-action); font: 700 12px var(--font-mono); }
+  .ep-flow strong { font-size: 14px; } .ep-flow small { color: var(--muted); font-size: 12.5px; line-height: 1.35; }
+  .ep-flow em { font-style: normal; font: 600 11px var(--font-mono); color: var(--action); text-transform: uppercase; letter-spacing: .05em; }
+  .ep-flow .count { position: absolute; top: 12px; right: 12px; font: 700 13px var(--font-mono); color: var(--ink-2); }
+  .ep-dash-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .ep-dash-grid .card { margin: 0; }
+  .ep-dash .card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+  .ep-dash h3 { margin: 0; font-size: 15px; }
+  .ep-dash .muted { color: var(--muted); font-size: 13px; margin: 0 0 10px; }
+  .ep-dash .fine { color: var(--faint); font-size: 12px; margin: 10px 0 0; }
+  .raci td, .raci th { text-align: center; } .raci td:first-child, .raci th:first-child { text-align: left; }
+  .raci .r-R { color: var(--action); font-weight: 700; } .raci .r-A { color: var(--pass); font-weight: 700; } .raci .r-C, .raci .r-I { color: var(--muted); }
+  .audit { max-height: 280px; overflow-y: auto; } .audit td { font-size: 12.5px; vertical-align: top; } .audit td:first-child { white-space: nowrap; font-family: var(--font-mono); font-size: 11.5px; }
+  @media (max-width: 1000px) { .ep-flow { grid-template-columns: 1fr; } .ep-flow li:not(:last-child)::after { right: auto; left: 22px; top: auto; bottom: -9px; transform: rotate(135deg); } .ep-dash-grid { grid-template-columns: 1fr; } }
+</style>

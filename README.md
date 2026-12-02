@@ -24,7 +24,7 @@ Each test page has a **Procedure, limits & diagram** panel: the procedure, every
 
 The v1 pages (plain HTML) are carried over in `src/legacy/` and `public/js/pages/` with the same field names and the same `ep-*` storage keys, so records saved by v1 open unchanged and v1 JSON backups import. Old addresses (`/dgtest.html` …) redirect through `public/_redirects`. Inline `onclick` handlers became `data-on-*` attributes run by a small dispatcher in `public/js/common.js`, so the strict Content-Security-Policy can forbid inline code.
 
-Changes from v1: voltage regulation is judged to IACS UR E13 (±2.5 % main sets, ±3.5 % emergency sets); the steering limit reads as SOLAS states it (35° to 30° in 28 s); sea-trial, long-trial and emergency-generator table entries are now saved as you type; the combined report reads the right records for the D.G., emergency generator, sea trial and long trial sections.
+Changes from v1 (see also v2.1 below): voltage regulation is judged to IACS UR E13 (±2.5 % main sets, ±3.5 % emergency sets); the steering limit reads as SOLAS states it (35° to 30° in 28 s); sea-trial, long-trial and emergency-generator table entries are now saved as you type; the combined report reads the right records for the D.G., emergency generator, sea trial and long trial sections.
 
 ## Develop
 
@@ -40,3 +40,10 @@ npm run build    # astro check + build + dist/_headers (CSP) + sitemap
 Build command `npm run build`, output directory `dist`, environment variable `NODE_VERSION=22`.
 
 Limits follow SOLAS II-1, IACS UR M3 and E13, IMO MSC.137(76), IEEE 43 and ISO 3046-1 as listed on `/limits/`. Class society rules and maker's settings take precedence; this is a record and checking aid, not class approval.
+
+## v2.1 (audit)
+
+- Workflow: modules go Pending → In progress automatically on the first entry (and back to In progress if a completed module is edited); "Mark complete" requires a name/role, the overall result, and remarks when items failed.
+- Roles (test engineer, owner's superintendent, class surveyor), an activity log with CSV export, and a responsibility map on the dashboard. Only the surveyor role can finalise or unlock a sign-off; unlocking asks for a reason. Signed modules are read-only.
+- Reset a single module or everything from the dashboard (type RESET; blocked for signed modules).
+- Fixes: D.G. set readings and megger values were not restored per set; D.G. step result now checks kW against target, voltage ±2.5 % and frequency ±5 % instead of always showing OK; overload checked on kW; emergency-generator load rows checked; switchboard, emergency-generator and sea-trial fields without names are now saved; badges recalculate when a page opens; sea-trial speed uses the mean of means; long-trial alarms use the limits you set; predictive maintenance forecast no longer marks every passed interval as due; witness signature kept; chart colours restored.

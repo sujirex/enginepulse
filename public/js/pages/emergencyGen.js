@@ -30,7 +30,7 @@ PRE_ITEMS.forEach((item, i) => {
 
 // ── Safety devices ──
 const SAFETY = [
-  ['Overspeed trip','103–110% rated RPM'],
+  ['Overspeed trip','≤ 115% rated RPM (IACS M3.2.5)'],
   ['Low lube oil pressure trip','≤ 2.0 bar'],
   ['High coolant temp trip','≥ 95°C'],
   ['High exhaust temp alarm',"Maker's limit"],
@@ -157,7 +157,7 @@ document.querySelectorAll('.eg-tgt').forEach(td => {
 document.querySelector('[name="egKw"]')?.addEventListener('input', function() {
   document.querySelectorAll('.eg-tgt').forEach(td => {
     const pct = parseInt(td.dataset.pct);
-    td.textContent = (parseFloat(this.value)||0) * pct / 100 + ' kW';
+    const v = parseFloat(this.value)||0; td.textContent = v ? (v * pct / 100).toFixed(1) : '—';
   });
 });
 
@@ -177,6 +177,7 @@ function updateReg() {
     const ratedV = parseFloat(document.querySelector('[name="egVoltage"]')?.value) || 0;
     const vrPass = ratedV ? (Math.abs(nlV-ratedV)/ratedV*100 <= 3.5 && Math.abs(flV-ratedV)/ratedV*100 <= 3.5) : Math.abs(parseFloat(vr)) <= 5;
     const frPass = fr ? Math.abs(parseFloat(fr)) <= 5 : true;
+    epEgRows(ratedV);
     document.getElementById('eg-reg-badge').innerHTML = (vrPass && frPass)
       ? '<span class="badge badge-pass">✓ PASS</span>'
       : '<span class="badge badge-fail">✗ FAIL</span>';
@@ -243,5 +244,20 @@ function epPersist(KEY, opts) {
   document.addEventListener('input', later); document.addEventListener('change', later);
 }
 
+document.addEventListener('input', (e) => { if (e.target.closest('#eg-load-table') || /^(egKw|egVoltage|egHz)$/.test(e.target.name || '')) epEgRows(parseFloat(document.querySelector('[name="egVoltage"]')?.value) || 0); });
+// v2.1: per-step check of the load table (kW near target, V within ±3.5 %, Hz within ±5 %)
+function epEgRows(ratedV) {
+  const rKW = parseFloat(document.querySelector('[name="egKw"]')?.value) || 0, rHz = parseFloat(document.querySelector('[name="egHz"]')?.value) || 0;
+  document.querySelectorAll('#eg-load-table tbody tr').forEach((tr) => {
+    const pct = parseInt(tr.querySelector('.eg-tgt')?.dataset.pct ?? '0', 10), kw = parseFloat(tr.querySelector('.eg-kw')?.value), v = parseFloat(tr.querySelector('.eg-v')?.value), hz = parseFloat(tr.querySelector('.eg-hz')?.value);
+    const cell = tr.querySelector('.eg-res'); if (!cell) return;
+    if (isNaN(kw) && isNaN(v) && isNaN(hz)) { cell.textContent = '—'; return; }
+    const why = [];
+    if (rKW && !isNaN(kw) && pct > 0 && Math.abs(kw - rKW * pct / 100) > rKW * 0.05) why.push('kW off target');
+    if (ratedV && !isNaN(v) && Math.abs(v - ratedV) / ratedV * 100 > 3.5) why.push('V outside ±3.5 %');
+    if (rHz && !isNaN(hz) && Math.abs(hz - rHz) / rHz * 100 > 5) why.push('Hz outside ±5 %');
+    cell.innerHTML = why.length ? '<span class="badge badge-fail">CHECK</span><div style="font-size:11px;color:var(--fail)">' + why.join('<br>') + '</div>' : (rKW && ratedV) ? '<span class="badge badge-pass">OK</span>' : '<span class="badge badge-na">no rated data</span>';
+  });
+}
 // load-step, megger and other table inputs without names are kept by position
 epPersist('eg-tables', { anon: true, prefix: /./, skip: 'form' });

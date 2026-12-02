@@ -27,6 +27,7 @@ function addReading() {
   if (row.alarm) toast('ALARM: ' + row.alarm.trim(), 'warn');
 
   readings.push(row);
+  readings.sort((a, b) => String(a.ts).localeCompare(String(b.ts)));   // v2.1: keep time order
   EP.save('lt-readings', readings);
   renderLog();
   renderChart();
@@ -41,14 +42,14 @@ function renderLog() {
   document.getElementById('log-body').innerHTML = readings.map((r,i) => `<tr>
     <td>${i+1}</td>
     <td style="white-space:nowrap;font-family:'Roboto Mono',monospace;font-size:11px">${fmtDatetime(r.ts)}</td>
-    <td>${r.rpm}</td><td>${r.pwr}</td><td>${r.spd}</td>
-    <td>${r.fuel}</td>
-    <td style="${parseFloat(r.exh)>450?'color:var(--fail);font-weight:700':''}">${r.exh}</td>
-    <td>${r.lop}</td>
-    <td style="${parseFloat(r.lot)>80?'color:var(--fail);font-weight:700':''}">${r.lot}</td>
-    <td>${r.cool}</td><td>${r.tcin}</td><td>${r.tcout}</td><td>${r.ca}</td>
-    <td>${r.alarm ? `<span class="badge badge-fail">${r.alarm}</span>` : ''}</td>
-    <td style="max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${r.rem||''}</td>
+    <td>${esc(r.rpm)}</td><td>${esc(r.pwr)}</td><td>${esc(r.spd)}</td>
+    <td>${esc(r.fuel)}</td>
+    <td style="${parseFloat(r.exh)>ltLim('lt-exh-limit',450)?'color:var(--fail);font-weight:700':''}">${esc(r.exh)}</td>
+    <td>${esc(r.lop)}</td>
+    <td style="${parseFloat(r.lot)>ltLim('lt-lo-limit',80)?'color:var(--fail);font-weight:700':''}">${esc(r.lot)}</td>
+    <td>${esc(r.cool)}</td><td>${esc(r.tcin)}</td><td>${esc(r.tcout)}</td><td>${esc(r.ca)}</td>
+    <td>${r.alarm ? `<span class="badge badge-fail">${esc(r.alarm)}</span>` : ''}</td>
+    <td style="max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${esc(r.rem||'')}">${esc(r.rem||'')}</td>
     <td class="no-print"><button data-on-click="deleteReading(${i})" style="background:none;border:none;cursor:pointer;color:var(--fail)">✕</button></td>
   </tr>`).join('');
   document.getElementById('lt-count').textContent = readings.length;
@@ -78,8 +79,8 @@ function renderSummary() {
   const params = [
     { label:'Avg RPM',         val:avg(readings.map(r=>r.rpm)) },
     { label:'Avg Power (kW)',  val:avg(readings.map(r=>r.pwr)) },
-    { label:'Max LO Temp (°C)',val:maxVal(readings.map(r=>r.lot)), warn: v=>parseFloat(v)>80 },
-    { label:'Max Exh (°C)',    val:maxVal(readings.map(r=>r.exh)), warn: v=>parseFloat(v)>450 },
+    { label:'Max LO Temp (°C)',val:maxVal(readings.map(r=>r.lot)), warn: v=>parseFloat(v)>ltLim('lt-lo-limit',80) },
+    { label:'Max Exh (°C)',    val:maxVal(readings.map(r=>r.exh)), warn: v=>parseFloat(v)>ltLim('lt-exh-limit',450) },
     { label:'Min LO Press',    val:minVal(readings.map(r=>r.lop)), warn: v=>parseFloat(v)<2 },
     { label:'Avg Coolant (°C)',val:avg(readings.map(r=>r.cool)) },
     { label:'Avg Fuel (kg/h)', val:avg(readings.map(r=>r.fuel)) },
@@ -189,4 +190,5 @@ function epPersist(KEY, opts) {
   document.addEventListener('input', later); document.addEventListener('change', later);
 }
 
+function ltLim(id, d) { return parseFloat(document.getElementById(id)?.value) || d; }
 epPersist('lt-form', { skip: '#reading-form' });

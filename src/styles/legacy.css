@@ -190,6 +190,34 @@
 }
 .ep .chart-title { font-family: var(--mono); font-size: 11px; font-weight: 500; color: var(--text-muted); margin-bottom: 10px; }
 
+/* v2.1 readability: larger type and stronger label contrast in both themes */
+.ep { font-size: 14px; }
+.ep label { font-size: 12.5px; color: var(--ink-2); letter-spacing: .01em; }
+.ep table { font-size: 13px; }
+.ep thead th { font-size: 11.5px; color: var(--muted); }
+.ep td input[type=number], .ep td input[type=text], .ep td select { font-size: 13px; padding: 6px 8px; }
+.ep input::placeholder, .ep textarea::placeholder { color: var(--faint); opacity: .6; font-style: italic; }   /* hints must not look like entered values */
+.ep-dash-grid .card + .card, .gi-grid .card + .card, .gi > .card { margin-top: 0; }
+.ep .check-label { font-size: 13.5px; line-height: 1.45; }
+.ep .badge { font-size: 11.5px; }
+.ep .stat-label { font-size: 11px; color: var(--muted); }
+.ep .stat-sub { font-size: 12px; }
+.ep .mc-desc { font-size: 12.5px; }
+.ep .callout { font-size: 13.5px; color: var(--ink-2); }
+.ep .section-title { font-size: 11.5px; color: var(--muted); }
+.ep [style*="font-size:10px"] { font-size: 11.5px !important; }
+.ep [style*="color:var(--text-dim)"] { color: var(--muted) !important; }
+.ep .vessel-strip { display: flex; gap: 8px 22px; flex-wrap: wrap; background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 10px 16px; margin-bottom: 20px; font-size: 13px; }
+.ep-notice { margin: 0 0 18px; padding: 12px 16px; border-radius: 12px; border: 1px solid; font-size: 13.5px; line-height: 1.5; }
+.ep-notice ul { margin: 6px 0 0; padding-left: 20px; }
+.ep-notice.warn { background: var(--warn-tint); border-color: var(--warn-line); color: var(--warn-ink); }
+.ep-notice.fail { background: var(--fail-tint); border-color: var(--fail-line); color: var(--fail-ink); }
+.ep-notice.info { background: var(--action-tint); border-color: var(--action-line); color: var(--ink-2); }
+.ep-notice.lock { background: var(--pass-tint); border-color: var(--pass-line); color: var(--pass-ink); }
+.ep-notice a { font-weight: 600; text-decoration: underline; }
+.ep.ep-locked input:disabled, .ep.ep-locked select:disabled, .ep.ep-locked textarea:disabled { opacity: .75; cursor: not-allowed; }
+.ep.ep-locked button:disabled { display: none; }
+
 /* wide tables scroll inside their card instead of widening the page */
 .ep .section, .ep .card, .ep form, .ep .table-wrap { min-width: 0; max-width: 100%; }
 .ep .card { overflow-x: auto; }

@@ -83,14 +83,12 @@ function getCheckedModules() {
 function updatePreview() {
   const checked  = getCheckedModules();
   const proj     = getProject();
-  const name     = document.getElementById('so-name')?.value||'—';
-  const cls      = document.getElementById('so-class')?.value||'—';
-  const cert     = document.getElementById('so-cert')?.value||'—';
-  const date     = document.getElementById('so-date')?.value||'—';
-  const location = document.getElementById('so-location')?.value||'—';
-  const remarks  = document.getElementById('so-remarks')?.value||'';
-  const wName    = document.getElementById('w-name')?.value||'';
-  const wDesig   = document.getElementById('w-designation')?.value||'';
+  // v2.1: everything typed is escaped before it is shown
+  const V = (id, d) => esc(document.getElementById(id)?.value || d);
+  const name = V('so-name','—'), cls = V('so-class','—'), cert = V('so-cert','—'), date = V('so-date','—'), location = V('so-location','—');
+  const remarks = V('so-remarks',''), wName = V('w-name',''), wDesig = V('w-designation','');
+  const P = Object.fromEntries(Object.entries(proj).map(([k, v]) => [k, esc(v)]));
+  const sigImg = (c) => { const el = document.getElementById(c); return el ? `<img src="${el.toDataURL()}" alt="" style="height:60px;max-width:100%;display:block;background:#fff;border-radius:4px">` : ''; };
 
   document.getElementById('signoff-preview').innerHTML = `
     <div style="border:2px solid var(--teal);border-radius:10px;padding:20px;font-size:12px">
@@ -99,12 +97,12 @@ function updatePreview() {
         <div style="font-size:11px;color:var(--text-muted);margin-top:4px">EnginePulse · ${new Date().toLocaleDateString('en-IN',{year:'numeric',month:'long',day:'numeric'})}</div>
       </div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px 20px;margin-bottom:14px">
-        <div><span style="color:var(--text-dim)">Vessel:</span> <strong>${proj.vesselName||'—'}</strong></div>
-        <div><span style="color:var(--text-dim)">IMO:</span> <strong>${proj.imo||'—'}</strong></div>
-        <div><span style="color:var(--text-dim)">Flag:</span> <strong>${proj.flag||'—'}</strong></div>
-        <div><span style="color:var(--text-dim)">Class:</span> <strong>${proj.classSociety||'—'}</strong></div>
-        <div><span style="color:var(--text-dim)">Engine:</span> <strong>${proj.engineMaker||'—'} ${proj.engineModel||''}</strong></div>
-        <div><span style="color:var(--text-dim)">MCR:</span> <strong>${proj.mcr||'—'} kW @ ${proj.ratedRpm||'—'} RPM</strong></div>
+        <div><span style="color:var(--text-dim)">Vessel:</span> <strong>${P.vesselName||'—'}</strong></div>
+        <div><span style="color:var(--text-dim)">IMO:</span> <strong>${P.imo||'—'}</strong></div>
+        <div><span style="color:var(--text-dim)">Flag:</span> <strong>${P.flag||'—'}</strong></div>
+        <div><span style="color:var(--text-dim)">Class:</span> <strong>${P.classSociety||'—'}</strong></div>
+        <div><span style="color:var(--text-dim)">Engine:</span> <strong>${P.engineMaker||'—'} ${P.engineModel||''}</strong></div>
+        <div><span style="color:var(--text-dim)">MCR:</span> <strong>${P.mcr||'—'} kW @ ${P.ratedRpm||'—'} RPM</strong></div>
       </div>
       <div style="margin-bottom:12px">
         <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--text-dim);margin-bottom:6px">Tests Certified</div>
@@ -115,12 +113,12 @@ function updatePreview() {
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:16px">
         <div>
           <div style="font-size:10px;color:var(--text-dim);text-transform:uppercase;letter-spacing:.07em;margin-bottom:8px">Surveyor</div>
-          <div style="height:60px;border-bottom:1px solid var(--border);margin-bottom:6px;background:var(--bg-raised);border-radius:4px 4px 0 0"></div>
+          ${sigImg('sig-canvas')}
           <div style="font-size:11px"><strong>${name}</strong><br/>${cls} · ${cert}<br/>${date} · ${location}</div>
         </div>
         <div>
           <div style="font-size:10px;color:var(--text-dim);text-transform:uppercase;letter-spacing:.07em;margin-bottom:8px">Witness</div>
-          <div style="height:60px;border-bottom:1px solid var(--border);margin-bottom:6px;background:var(--bg-raised);border-radius:4px 4px 0 0"></div>
+          ${sigImg('wit-canvas')}
           <div style="font-size:11px"><strong>${wName}</strong><br/>${wDesig}</div>
         </div>
       </div>
@@ -133,18 +131,41 @@ function saveSignoff() {
    'w-name','w-designation','w-company'].forEach(id=>{ data[id]=document.getElementById(id)?.value||''; });
   MODULES.forEach(m=>{ data[`check_${m.key}`]=document.querySelector(`[name="check_${m.key}"]`)?.checked||false; });
   if (sigPad.hasData()) data.sigData = sigPad.toDataURL();
+  if (witPad.hasData()) data.witData = witPad.toDataURL();   // v2.1: the witness signature was not kept
   EP.save('signoff', data);
   toast('Sign-off saved','pass');
 }
 
 function finalise() {
+  // v2.1: only a surveyor can finalise, with name, date, signature, and every selected test complete
+  const u = epUser(), problems = [];
+  if (!u || u.role !== 'surveyor') problems.push('Set your role to Class surveyor under Team & roles on the dashboard.');
+  if (!document.getElementById('so-name')?.value.trim()) problems.push('Enter the surveyor name.');
+  if (!document.getElementById('so-date')?.value) problems.push('Enter the survey date.');
+  if (!sigPad.hasData() && !EP.load('signoff', {}).sigData) problems.push('Sign in the surveyor signature box.');
+  const sel = getCheckedModules();
+  if (!sel.length) problems.push('Select at least one test to certify.');
+  sel.filter(m => !['done','signed'].includes(getModuleStatus(m.key))).forEach(m => problems.push(`${m.title} is not marked complete yet.`));
+  if (problems.length) { epNotice('<strong>Cannot finalise yet:</strong><ul>' + problems.map(p => '<li>' + esc(p) + '</li>').join('') + '</ul>', 'warn'); return; }
   saveSignoff();
-  getCheckedModules().forEach(m=>setModuleStatus(m.key,'signed'));
+  sel.forEach(m=>setModuleStatus(m.key,'signed'));
+  epAudit('finalise', `signed off: ${sel.map(m => m.title).join(', ')}`, 'signoff');
   EP.save('signoff-locked', true);
   document.getElementById('locked-banner').style.display='block';
   toast('Sign-off finalised and locked ✓','pass');
 }
-function unlockSignoff() { EP.remove('signoff-locked'); document.getElementById('locked-banner').style.display='none'; }
+function unlockSignoff() {
+  // v2.1: surveyor only, with a reason kept in the activity log; signed tests go back to complete
+  const u = epUser();
+  if (!u || u.role !== 'surveyor') { epNotice('Only a Class surveyor can unlock a finalised sign-off. Set the role under Team & roles on the dashboard.', 'warn'); return; }
+  const reason = prompt('Reason for unlocking (kept in the activity log):');
+  if (!reason || !reason.trim()) return;
+  EP.remove('signoff-locked');
+  MODULES.forEach(m => { if (getModuleStatus(m.key) === 'signed') setModuleStatus(m.key, 'done'); });
+  epAudit('unlock', reason.trim(), 'signoff');
+  document.getElementById('locked-banner').style.display='none';
+  toast('Unlocked — finalise again after the corrections', 'warn');
+}
 
 async function generatePDF() {
   const { jsPDF } = window.jspdf;
@@ -400,3 +421,7 @@ async function generateCombinedReport() {
 // Init
 updatePreview();
 if (EP.load('signoff-locked')) { document.getElementById('locked-banner').style.display='block'; }
+
+// v2.1: restore the witness signature, refresh the preview after drawing
+if (saved.witData) { const im = new Image(); im.onload = () => document.getElementById('wit-canvas').getContext('2d').drawImage(im, 0, 0); im.src = saved.witData; const h = document.getElementById('wit-hint'); if (h) h.style.display = 'none'; }
+['sig-canvas', 'wit-canvas'].forEach((id) => { const c = document.getElementById(id); ['mouseup', 'touchend'].forEach((ev) => c?.addEventListener(ev, () => setTimeout(updatePreview, 0))); });

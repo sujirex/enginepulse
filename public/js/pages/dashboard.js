@@ -44,6 +44,7 @@ function saveProj() {
   const data = {};
   new FormData(form).forEach((v,k) => data[k]=v);
   saveProject(data);
+  epAudit('project', 'project details saved');
   document.getElementById('vessel-strip').innerHTML = buildVesselStrip();
   buildNavbar('dashboard');
   toast('Project saved', 'pass');
@@ -52,6 +53,7 @@ function saveProj() {
 function clearProj() {
   if (!confirm('Clear all project data?')) return;
   EP.remove('project');
+  epAudit('reset', 'project details cleared');
   document.getElementById('project-form').reset();
   document.getElementById('vessel-strip').innerHTML = '';
   toast('Project cleared');

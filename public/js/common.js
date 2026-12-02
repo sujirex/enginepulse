@@ -34,7 +34,9 @@ function initTheme() {
 }
 
 // ── Brand colour tokens (for charts and canvas drawing) ──
-function cssVar(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+// Read from the module wrapper: the legacy colour names are defined there
+function cssVar(name) { return getComputedStyle(document.querySelector('.ep') || document.documentElement).getPropertyValue(name).trim(); }
+function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
 
 // Chart.js defaults follow the current theme; existing charts are refreshed on toggle.
 function epChartTheme() {
@@ -110,13 +112,31 @@ function saveProject(data) { EP.save('project', data); }
 
 // Module completion status
 function getModuleStatus(mod) { return EP.load('status-' + mod, 'pending'); }
-function setModuleStatus(mod, status) { EP.save('status-' + mod, status); }
+function setModuleStatus(mod, status) {
+  const prev = getModuleStatus(mod);
+  if (prev === status) return;
+  EP.save('status-' + mod, status);
+  epAudit('status', `${prev} → ${status}`, mod);
+}
+
+// ── Governance: who is working, activity log, lock ──
+// Roles record who did what on this device. They are not passwords: anyone using
+// this browser can change them, so they attribute work rather than secure it.
+const EP_ROLES = { engineer: 'Test engineer', superintendent: "Owner's superintendent", surveyor: 'Class surveyor' };
+function epUser() { const u = EP.load('user', null); return u && u.name ? u : null; }
+function epAudit(action, detail, module) {
+  const log = EP.load('audit', []), u = epUser();
+  log.push({ t: new Date().toISOString(), action, detail: detail || '', module: module || '', by: u ? u.name : '', role: u ? u.role : '' });
+  while (log.length > 1000) log.shift();
+  EP.save('audit', log);
+}
+function epLocked() { return !!EP.load('signoff-locked'); }
 
 // ── Page start (the app shell draws the header and sidebar) ──
 function buildNavbar(activeKey) {
   hydrateIcons();
   epChartTheme();
-  document.addEventListener('sp:theme', epChartTheme);
+  if (!window.__epThemeHooked) { document.addEventListener('sp:theme', epChartTheme); window.__epThemeHooked = true; }
   const p = getProject();
   const tag = document.querySelector('[data-vessel-tag]');
   if (tag && p.vesselName) { tag.textContent = p.vesselName; tag.hidden = false; }
@@ -178,13 +198,10 @@ function epRun(expr, el) {
 function buildVesselStrip() {
   const p = getProject();
   if (!p.vesselName) return '';
-  return `<div style="display:flex;gap:20px;flex-wrap:wrap;background:var(--bg-card);border:1px solid var(--border);border-radius:10px;padding:10px 16px;margin-bottom:20px;font-size:12px;">
-    <div><span style="color:var(--text-dim)">Vessel</span> <strong>${p.vesselName||'—'}</strong></div>
-    <div><span style="color:var(--text-dim)">IMO</span> <strong>${p.imo||'—'}</strong></div>
-    <div><span style="color:var(--text-dim)">Flag</span> <strong>${p.flag||'—'}</strong></div>
-    <div><span style="color:var(--text-dim)">Class</span> <strong>${p.classSociety||'—'}</strong></div>
-    <div><span style="color:var(--text-dim)">Engine</span> <strong>${p.engineMaker||'—'} ${p.engineModel||''}</strong></div>
-    <div><span style="color:var(--text-dim)">MCR</span> <strong>${p.mcr||'—'} kW @ ${p.ratedRpm||'—'} RPM</strong></div>
+  const item = (k, v) => `<div><span style="color:var(--text-dim)">${k}</span> <strong>${esc(v)}</strong></div>`;
+  return `<div class="vessel-strip">
+    ${item('Vessel', p.vesselName || '—')}${item('IMO', p.imo || '—')}${item('Flag', p.flag || '—')}${item('Class', p.classSociety || '—')}
+    ${item('Engine', `${p.engineMaker || '—'} ${p.engineModel || ''}`)}${item('MCR', `${p.mcr || '—'} kW @ ${p.ratedRpm || '—'} RPM`)}
   </div>`;
 }
 
@@ -349,6 +366,7 @@ function exportAllData() {
   const proj = getProject();
   a.href = url; a.download = `EnginePulse_${proj.vesselName||'backup'}_${new Date().toISOString().slice(0,10)}.json`;
   a.click(); URL.revokeObjectURL(url);
+  epAudit('export', 'backup exported');
   toast('Data exported successfully', 'pass');
 }
 
@@ -362,6 +380,7 @@ function importData(file) {
       Object.entries(data).forEach(([k, v]) => {
         if (k.startsWith('ep-')) localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v));
       });
+      epAudit('import', `backup imported (${Object.keys(data).length} records)`);
       toast('Data imported — reloading…', 'pass');
       setTimeout(() => location.reload(), 1000);
     } catch { toast('Import failed: invalid JSON file', 'fail'); }

@@ -21,9 +21,10 @@ function updateSchedule() {
   const cur = parseFloat(document.getElementById('cur-hours')?.value)||0;
   const daily = parseFloat(document.getElementById('daily-hrs')?.value)||20;
   document.getElementById('maint-grid').innerHTML = INTERVALS.map(s => {
-    const done  = cur >= s.hours;
-    const next  = Math.ceil(cur/s.hours)*s.hours;
-    const rem   = Math.max(0, next - cur);
+    // v2.1: next service is the next multiple above the current hours (v1 showed every passed interval as "Due")
+    const next  = (Math.floor(cur/s.hours)+1)*s.hours;
+    const rem   = next - cur;
+    const done  = false;
     const days  = daily ? Math.ceil(rem/daily) : '?';
     const dueDate = new Date(Date.now() + days*86400000);
     const pct   = Math.min(100, (cur % s.hours) / s.hours * 100);
@@ -46,14 +47,14 @@ function updateSchedule() {
   }).join('');
 
   // Forecast
-  const upcoming = INTERVALS.filter(s => {
-    const next = Math.ceil(cur/s.hours)*s.hours;
-    return (next - cur) < s.hours * 0.15 || cur >= s.hours;
-  }).slice(0,6);
+  const upcoming = cur ? INTERVALS.filter(s => {
+    const next = (Math.floor(cur/s.hours)+1)*s.hours;
+    return (next - cur) <= s.hours * 0.15;
+  }).slice(0,6) : [];
   document.getElementById('forecast-grid').innerHTML = upcoming.length
     ? upcoming.map(s=>{
-        const next = Math.ceil(cur/s.hours)*s.hours;
-        const rem  = Math.max(0,next-cur);
+        const next = (Math.floor(cur/s.hours)+1)*s.hours;
+        const rem  = next-cur;
         const daily2 = daily||20;
         const dueDate2 = new Date(Date.now()+(rem/daily2)*86400000);
         return `<div class="stat-tile" style="border-color:color-mix(in srgb, var(--warn) 45%, var(--border))">
@@ -70,8 +71,9 @@ function updateSchedule() {
 function calcRUL() {
   const cur     = parseFloat(document.getElementById('cur-hours')?.value)||0;
   const design  = parseFloat(document.getElementById('rul-design')?.value)||80000;
-  const cond    = parseFloat(document.getElementById('rul-condition')?.value)||1;
-  const maint   = parseFloat(document.getElementById('rul-maint')?.value)||1;
+  const clampF  = (x) => Math.min(1, Math.max(0.5, x));   // v2.1: factors are 0.5–1.0
+  const cond    = clampF(parseFloat(document.getElementById('rul-condition')?.value)||1);
+  const maint   = clampF(parseFloat(document.getElementById('rul-maint')?.value)||1);
   const adjLife = design * cond * maint;
   const rul     = Math.max(0, adjLife - cur);
   const daily   = parseFloat(document.getElementById('daily-hrs')?.value)||20;
@@ -113,7 +115,9 @@ function renderHoursLog() {
   </tr>`).join('');
 }
 function calcRun(i) {
-  hoursLog[i].run = (hoursLog[i].stop - hoursLog[i].start).toFixed(2);
+  const run = hoursLog[i].stop - hoursLog[i].start;
+  if (hoursLog[i].stop && run < 0) { toast('Stop hours are below start hours — check the entry', 'fail'); hoursLog[i].run = ''; EP.save('pred-hours', hoursLog); document.getElementById(`hl-run-${i}`).textContent = '—'; return; }
+  hoursLog[i].run = hoursLog[i].stop ? run.toFixed(2) : '';
   EP.save('pred-hours', hoursLog);
   document.getElementById(`hl-run-${i}`).textContent = hoursLog[i].run;
 }

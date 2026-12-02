@@ -56,7 +56,9 @@ function calcMeanSpeed() {
       speeds.push(spd);
     } else { document.getElementById(`sp_spd_${i}`).textContent = '—'; }
   }
-  const mean = speeds.length ? speeds.reduce((a,b)=>a+b,0)/speeds.length : null;
+  // v2.1: mean of means of consecutive runs (alternating directions) cancels the current; v1 used a plain average
+  let mm = speeds.slice(); while (mm.length > 1) mm = mm.slice(1).map((x, k) => (x + mm[k]) / 2);
+  const mean = speeds.length ? mm[0] : null;
   document.getElementById('mean-speed').textContent = mean ? mean.toFixed(2) : '—';
   const contract = parseFloat(document.getElementById('contract-speed')?.value)||0;
   if (mean && contract) {
@@ -65,6 +67,7 @@ function calcMeanSpeed() {
   }
 }
 document.getElementById('contract-speed')?.addEventListener('input', calcMeanSpeed);
+document.getElementById('fc-duration')?.addEventListener('input', calcSFOC);
 
 // Performance table RPM steps
 function renderPerfTable() {

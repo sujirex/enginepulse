@@ -6,6 +6,8 @@ import manifest from '../legacy/manifest.json';
 import { HELP } from '../data/help';
 import { limitsFor } from '../data/limits';
 import { TOOLS } from '../data/registry';
+import DashboardExtras from './DashboardExtras.astro';
+import GuideIntro from './GuideIntro.astro';
 import '../styles/legacy.css';
 
 interface Props { k: string; diagram?: string }
@@ -49,7 +51,9 @@ const crumb = ['commissioning', 'dgtest', 'emergencyGen', 'switchboard'].include
         </div>
       </details>
     )}
+    {k === 'guide' && <GuideIntro />}
     <Fragment set:html={rest} />
+    {k === 'dashboard' && <DashboardExtras />}
     {k === 'dashboard' && (
       <section class="ep-more">
         <div class="section-title">Engineering tools &amp; reference</div>
@@ -64,6 +68,7 @@ const crumb = ['commissioning', 'dgtest', 'emergencyGen', 'switchboard'].include
   {meta.vendors.map((v) => <script is:inline src={`/js/vendor/${v}`}></script>)}
   <script is:inline src="/js/common.js"></script>
   <script is:inline src={`/js/pages/${k}.js`}></script>
+  <script is:inline src="/js/workflow.js"></script>
 </AppShell>
 
 <script>

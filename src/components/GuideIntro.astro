@@ -1,0 +1,54 @@
+---
+/** v2.1 reference guide: quick start, statuses, roles, data, troubleshooting. Sits above the module-by-module guide. */
+const statuses = [
+  ['Pending', 'Nothing entered yet.'],
+  ['In progress', 'Set automatically on the first entry in the module, and again if a completed module is edited.'],
+  ['Complete', 'Set with "Mark complete". Refused until the overall result is chosen and any FAIL items are explained in the remarks.'],
+  ['Signed', 'Set when the surveyor finalises the sign-off. The module becomes read-only (export and print still work).'],
+];
+const faq = [
+  ['My entries disappeared after a reload.', 'Records live in this browser. Private/incognito windows and "clear site data" wipe them. Use Export backup on the dashboard before trials and after each day, and Import to restore.'],
+  ['Can I work on two devices?', 'Not at the same time: each browser keeps its own copy. Export on one device and import on the other; the import replaces matching records.'],
+  ['"Mark complete" does nothing.', 'A yellow notice lists what is missing: usually your name and role (dashboard → Team & roles), the overall result, or remarks for failed items.'],
+  ['The sign-off will not finalise.', 'Only the Class surveyor role can finalise. The surveyor name, survey date and signature are required, and every selected test must be Complete.'],
+  ['I need to correct a signed record.', 'The surveyor unlocks it on the Sign-off page and gives a reason (kept in the activity log). Signed tests return to Complete; correct, then finalise again.'],
+  ['A badge says CHECK.', 'The reading is outside the class band or off the target load; the reason is written under the badge. The Rules & Limits page lists each limit and its source.'],
+  ['How do I repeat a test from scratch?', 'Dashboard → Reset data, pick the module, type RESET. Export a backup first: a reset cannot be undone.'],
+];
+---
+<section class="gi">
+  <div class="gi-grid">
+    <div class="card">
+      <h2>Quick start</h2>
+      <ol>
+        <li><strong>Dashboard → Team &amp; roles:</strong> enter your name and role (test engineer, owner's superintendent or class surveyor).</li>
+        <li><strong>Dashboard → Project set-up:</strong> vessel, engine and generator particulars. Rated values drive the target loads and the pass/fail checks.</li>
+        <li><strong>Run each test module</strong> from the sidebar. Open its <em>Procedure, limits &amp; diagram</em> panel for the steps and the limits applied. Entries save as you type.</li>
+        <li><strong>Mark complete</strong> at the bottom of each module when the overall result is set.</li>
+        <li><strong>Surveyor Sign-off:</strong> the surveyor selects the completed tests, signs and finalises. Generate the signed certificate or the combined trial report (PDF).</li>
+        <li><strong>Export backup</strong> (dashboard) at the end of each day.</li>
+      </ol>
+    </div>
+    <div class="card">
+      <h2>Module status</h2>
+      <table><tbody>{statuses.map(([s, d]) => <tr><td><strong>{s}</strong></td><td>{d}</td></tr>)}</tbody></table>
+      <h2 class="mt">Roles and rights</h2>
+      <p>Any role can enter data and mark modules complete. Only the <strong>Class surveyor</strong> can finalise or unlock a sign-off. Every status change, reset, import, export and sign-off is written to the activity log with the name and role. Roles are not passwords: they attribute work on this device, they do not secure it.</p>
+    </div>
+  </div>
+  <div class="card">
+    <h2>Questions and fixes</h2>
+    <dl>{faq.map(([q, a]) => <><dt>{q}</dt><dd>{a}</dd></>)}</dl>
+  </div>
+</section>
+<style is:global>
+  .gi { margin-bottom: 28px; }
+  .gi-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-bottom: 14px; }
+  .gi .card { margin: 0; }
+  .gi h2 { font-size: 16px; margin: 0 0 10px; } .gi h2.mt { margin-top: 18px; }
+  .gi ol { margin: 0; padding-left: 20px; font-size: 14px; } .gi li { margin-bottom: 7px; }
+  .gi table td { font-size: 13.5px; padding: 7px 8px; vertical-align: top; } .gi table td:first-child { white-space: nowrap; }
+  .gi p { font-size: 14px; color: var(--ink-2); margin: 0; }
+  .gi dt { font-weight: 650; margin-top: 12px; font-size: 14px; } .gi dd { margin: 3px 0 0; color: var(--ink-2); font-size: 14px; }
+  @media (max-width: 900px) { .gi-grid { grid-template-columns: 1fr; } }
+</style>
