@@ -31,10 +31,10 @@
 
     <!-- TOC -->
     <nav class="guide-toc">
-      <h4>Contents</h4>
+      <h2 class="toc-title">Contents</h2>
       <a href="#overview">Overview</a>
       <a href="#start">Getting Started</a>
-      <a href="#dashboard">Dashboard</a>
+      <a href="#dashboard">Overview, Project &amp; Records</a>
       <a href="#commissioning">Commissioning Test</a>
       <a class="sub" href="#fuel-changeover">Fuel Changeover</a>
       <a href="#dgtest">D.G. Load Test</a>
@@ -53,7 +53,7 @@
       <a href="#signoff">Surveyor Sign-off</a>
       <a class="sub" href="#combined-pdf">Combined Report PDF</a>
       <a href="#backup">Data Backup &amp; Restore</a>
-      <a href="#tips">Tips &amp; Offline Use</a>
+      <a href="#tips">Tips</a>
     </nav>
 
     <!-- Content -->
@@ -62,32 +62,29 @@
       <div class="guide-section" id="overview">
         <h2>Overview</h2>
         <p>EnginePulse is a browser-based engine and electrical test suite for marine vessels. It covers commissioning, diesel generator load tests, emergency generator, main switchboard, sea trial, long trial, and predictive analysis &mdash; all in one app.</p>
-        <p>All data is stored in your browser&rsquo;s local storage &mdash; no server, no login required. The app works fully offline once loaded. Use the Data Backup feature on the Dashboard to export your data before clearing your browser or switching devices.</p>
+        <p>All data is stored in your browser&rsquo;s local storage &mdash; no server, no login required. Nothing you enter leaves the device unless you export it. Export a full backup from <a href="/records/">Records &amp; data</a> before clearing your browser or switching devices.</p>
         <div class="tip">EnginePulse is optimised for desktop browsers (Chrome / Edge). On tablets, use landscape orientation for the best experience.</div>
       </div>
 
       <div class="guide-section" id="start">
         <h2>Getting Started</h2>
         <h3>Step 1 &mdash; Project Setup</h3>
-        <p>Open the <a href="/">Dashboard</a> and fill in the Project Setup form: vessel name, IMO, flag, class society, engine details, D.G. particulars, and surveyor information. Click <strong>Save Project</strong>. These details appear on every page header and are embedded in all PDF reports.</p>
+        <p>Set your name and role under <a href="/records/">Records &amp; data</a> &rarr; Team &amp; roles. Then open <a href="/project/">Project set-up</a> and fill in the vessel, engine, D.G. and survey particulars. They are saved as you type, appear at the top of every module and in every PDF, and the rated values set the targets and limit checks.</p>
         <h3>Step 2 &mdash; Work Through Modules</h3>
-        <p>Click any test module card on the Dashboard. Each module is independent &mdash; start with Commissioning and work through in order, or jump directly to the test you need.</p>
+        <p>Open a module from the sidebar or the <a href="/">Overview</a>. Each module is independent. The bar at the top shows status and progress and jumps to any section; <strong>Procedure &amp; limits</strong> opens the steps, limits and diagram beside the form. Use <strong>All OK</strong> on a checklist section, then change any item that did not pass.</p>
         <h3>Step 3 &mdash; Mark Complete</h3>
-        <p>Each module has a <strong>Mark Complete</strong> button. Click it after finishing the test. The Dashboard progress tiles update in real time. The status dot on each card changes from Pending to In Progress to Complete to Signed.</p>
+        <p>Press <strong>Mark complete</strong> when the overall result is set. If anything is missing (your name and role, the overall result, remarks for FAIL items) the summary at the top of the module lists it. The status moves Pending &rarr; In progress &rarr; Complete &rarr; Signed, and editing a completed module sends it back to In progress.</p>
         <h3>Step 4 &mdash; Sign Off &amp; Export</h3>
         <p>Once all required tests are done, go to <a href="/sign-off/">Sign-off</a>, select the tests being certified, draw your signature, and generate either a signed PDF certificate or a full combined trial report.</p>
       </div>
 
       <div class="guide-section" id="dashboard">
-        <h2>Dashboard</h2>
-        <p>The Dashboard is the home page of EnginePulse. It provides:</p>
+        <h2>Overview, Project set-up and Records &amp; data</h2>
         <ul>
-          <li><strong>Project Setup</strong> &mdash; vessel, engine, D.G., and surveyor details shared across all modules</li>
-          <li><strong>Test Modules</strong> &mdash; clickable cards showing each module and its completion status</li>
-          <li><strong>Progress Overview</strong> &mdash; tiles showing totals for Completed, Signed Off, and In Progress modules</li>
-          <li><strong>Data Backup &amp; Restore</strong> &mdash; export all data as JSON or import a previous backup</li>
+          <li><strong><a href="/">Overview</a></strong> &mdash; the home page: overall progress, next steps, each module&rsquo;s fields filled with OK / FAIL / CHECK counts, key results against their limits, and recent activity. Figures come from each module the last time it was opened on this device.</li>
+          <li><strong><a href="/project/">Project set-up</a></strong> &mdash; vessel, engine, D.G. and survey particulars, saved as you type. Read-only once the sign-off is finalised.</li>
+          <li><strong><a href="/records/">Records &amp; data</a></strong> &mdash; team and roles, responsibility map, the workflow diagram, the activity log, and export, restore, reset and start-a-new-project.</li>
         </ul>
-        <p>Changes to Project Setup are saved automatically on every input. The vessel strip (name, IMO, class, engine) appears at the top of every other page once saved.</p>
       </div>
 
       <div class="guide-section" id="commissioning">
@@ -146,7 +143,7 @@
         <p>Maker, model, serial number, kVA rating, kW, rated voltage, Hz, power factor, and insulation class for the current DG unit.</p>
 
         <h3>B. Step Load Test (0% to 110%)</h3>
-        <p>Records performance at each load step: 0%, 25%, 50%, 75%, 100%, 110% (overload). For each step enter kW load, voltage, frequency, voltage regulation (%), and frequency regulation (%). Typical class limits are VR &le; &plusmn;5% and FR &le; &plusmn;5%. The VR and FR columns show <span class="badge-inline b-pass">PASS</span> or <span class="badge-inline b-fail">FAIL</span> automatically.</p>
+        <p>Records performance at each load step: 0%, 25%, 50%, 75%, 100%, 110% (overload). For each step enter kW load, voltage, frequency, voltage regulation (%), and frequency regulation (%). Each step is checked: kW within &plusmn;5&nbsp;% of the step target, voltage within &plusmn;2.5&nbsp;% of rated (IACS UR E13) and frequency within &plusmn;5&nbsp;% (IACS UR M3); the reason shows under <span class="badge-inline b-fail">CHECK</span>. Overload is judged on 110&nbsp;% of rated kW.</p>
 
         <h3>C. Parallel Operation</h3>
         <p>Records synchronisation checks, load sharing, and parallel running observations for multi-generator vessels.</p>
@@ -249,7 +246,7 @@
         <p>Date, displacement, sea state (Beaufort), wind force, water depth, current, and initial bunker figures.</p>
 
         <h3>B. Speed Trial</h3>
-        <p>Speed runs at various RPM settings, typically in two directions to eliminate current and wind effects. Enter RPM, shaft power (kW), speed (knots), and slip (%) for each run.</p>
+        <p>Speed runs at various RPM settings, in reciprocal directions. Enter RPM, shaft power (kW), speed (knots), and slip (%) for each run. The trial speed is the mean of means, which cancels a steady or uniformly changing current; a plain average does not.</p>
 
         <h3>C. Crash Stop Test</h3>
         <p>Full-ahead to full-astern emergency stop: initial speed, time from order to full astern, crash stop distance (m), and final speed.</p>
@@ -263,7 +260,7 @@
         <div class="warn">A cylinder running significantly hot or cold indicates injector issues, valve timing problems, or liner wear. Investigate any cylinder deviating beyond the maker&rsquo;s limit.</div>
 
         <h3 id="steering">F. Steering Gear Test</h3>
-        <p>Tests per SOLAS V/26:</p>
+        <p>Tests per SOLAS II-1/29:</p>
         <ul>
           <li><strong>Hard-over time:</strong> rudder from 35&deg; one side to 30&deg; other side at maximum speed. <span class="badge-inline b-solas">SOLAS limit: &le; 28 sec</span> &mdash; badge shows PASS/FAIL automatically</li>
           <li>Emergency steering changeover and operation from the steering gear room</li>
@@ -345,7 +342,7 @@
         <p>Saved as <span class="kbd">FullTrialReport_VesselName_Date.pdf</span>. Submit this document to the class society for survey acceptance.</p>
 
         <h3>Finalise &amp; Lock</h3>
-        <p>Marks all selected modules as &ldquo;Signed&rdquo; (shown in teal on Dashboard) and locks the sign-off page. An unlock button appears if you need to make changes.</p>
+        <p>Only the class surveyor can finalise. It marks the selected modules Signed and makes them, the sign-off page and the project particulars read-only; reset and restore are refused. <strong>Unlock</strong> is for the surveyor only and asks for a reason, which goes into the activity log.</p>
       </div>
 
       <div class="guide-section" id="backup">
@@ -353,23 +350,23 @@
         <p>All EnginePulse data lives in your browser&rsquo;s local storage. It persists across sessions in the same browser but can be lost if you clear browser data, switch browsers, or change devices.</p>
 
         <h3>Exporting a Backup</h3>
-        <p>On the Dashboard, click <strong>Export All Data (JSON)</strong>. A file named <span class="kbd">EnginePulse_VesselName_YYYY-MM-DD.json</span> is downloaded containing all your test data.</p>
+        <p>On <a href="/records/">Records &amp; data</a>, press <strong>Export full backup</strong>. A file named <span class="kbd">EnginePulse_Vessel_full_YYYY-MM-DD_HHMM.json</span> holds every module, the project, signatures, statuses and the activity log. <strong>Export</strong> on a module row saves only that module.</p>
 
         <h3>Restoring from Backup</h3>
-        <p>On the Dashboard, click <strong>Import Backup (JSON)</strong>. Select the previously exported file. EnginePulse restores all data and reloads the page.</p>
-        <div class="warn">Importing overwrites all existing data in your browser. Always export a current backup before importing an old one.</div>
+        <p>Press <strong>Restore from file</strong> and pick the backup. EnginePulse shows the vessel, export time, who exported it and the record count, and asks before replacing anything. A full backup replaces all data on the device (your name, role and theme are kept); a module file replaces only that module.</p>
+        <div class="warn">Restoring replaces data on this device. Export a current backup first. Restore is refused while the record is signed and locked.</div>
 
         <h3>Transferring to Another Device</h3>
-        <p>Export JSON on device A &rarr; copy file to device B &rarr; open EnginePulse on device B &rarr; import the JSON. All test data transfers instantly.</p>
+        <p>Export a full backup on device A, copy the file to device B and restore it there. Work on one device at a time: each keeps its own copy.</p>
 
         <h3>Sharing with Another Inspector</h3>
-        <p>Export JSON &rarr; send by email or USB &rarr; recipient imports on their browser. Both parties have the same project data.</p>
+        <p>Send the backup file; the recipient restores it. The file is plain JSON with every reading, names and signature images, so share it only with people on the project.</p>
       </div>
 
       <div class="guide-section" id="tips">
-        <h2>Tips &amp; Offline Use</h2>
-        <h3>Offline Operation</h3>
-        <p>EnginePulse loads scripts from CDN on first open. Once loaded, it works fully offline in the same browser tab. For guaranteed offline use, open EnginePulse while connected, then keep the tab open.</p>
+        <h2>Tips</h2>
+        <h3>Working without a connection</h3>
+        <p>Pages load from the web, but everything you enter is saved in the browser. If the connection drops, keep the open tab and carry on; the entries are kept. Opening a page you have not loaded yet needs a connection.</p>
         <h3>Auto-Save</h3>
         <p>All form inputs auto-save to local storage on every change. You never need to click Save manually (though Save buttons exist for peace of mind). Data is preserved if you accidentally close the tab.</p>
         <h3>Dark / Light Mode</h3>
@@ -377,7 +374,7 @@
         <h3>Printing</h3>
         <p>Every page has a <strong>Print</strong> button. Button rows and navigation are hidden in print view. For a professional record, use <strong>Generate PDF</strong> instead.</p>
         <h3>Multiple Vessels</h3>
-        <p>EnginePulse is single-project. For a second vessel, export your current data as JSON, then clear the project and start fresh. Import the JSON to restore the first vessel later.</p>
+        <p>EnginePulse holds one project at a time. For the next vessel use <strong>Start a new project</strong> on Records &amp; data: it downloads an archive and then clears everything. Restore the archive to look at the earlier vessel again.</p>
         <h3>Class Society Limits</h3>
         <p>Limits built into EnginePulse (main-generator voltage within &plusmn;2.5 % of rated and emergency sets &plusmn;3.5 % per IACS UR E13, speed variation &le; &plusmn;5 % per IACS UR M3, governor recovery &le; 5 sec, SOLAS auto-start &le; 45 sec, steering &le; 28 sec, ISO 6954 vibration) are based on typical class requirements. Always verify against your specific class society&rsquo;s rules and the maker&rsquo;s instruction manual. Final acceptance authority rests with the attending surveyor.</p>
       </div>

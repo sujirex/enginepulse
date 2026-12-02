@@ -42,6 +42,7 @@ document.addEventListener('DOMContentLoaded', function () {
   const overall = Math.round(rows.reduce((a, r) => a + r.pct, 0) / rows.length);
   $('[data-ov-pct]').textContent = overall + '%';
   $('[data-ov-ring]').setAttribute('stroke-dasharray', `${overall} 100`);
+  $('[data-ov-ring]').style.opacity = overall ? '1' : '0';
 
   /* KPIs */
   const done = rows.filter((r) => r.status === 'done' || r.status === 'signed').length, signed = rows.filter((r) => r.status === 'signed').length;

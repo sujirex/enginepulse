@@ -31,6 +31,49 @@
   });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && drawer?.classList.contains('open') && innerWidth < 1360) setDrawer(false, true); });
 
+
+  /* ---------- accessibility: every control gets a name, scroll areas are reachable by keyboard ---------- */
+  let fid = 0;
+  const txt = (el) => (el ? el.textContent.replace(/\s+/g, ' ').trim() : '');
+  const named = (el) => el.getAttribute('aria-label') || el.closest('label') || (el.id && document.querySelector(`label[for="${CSS.escape(el.id)}"]`));
+  function colHead(cell) {
+    const table = cell.closest('table'), heads = table?.tHead?.rows;
+    if (!heads || !heads.length) return '';
+    let x = 0; for (const c of cell.parentElement.cells) { if (c === cell) break; x += c.colSpan || 1; }
+    const row = heads[heads.length - 1]; let y = 0;
+    for (const h of row.cells) { if (x < y + (h.colSpan || 1)) return txt(h); y += h.colSpan || 1; }
+    return '';
+  }
+  function a11y() {
+    root.querySelectorAll('.form-group').forEach((g) => {
+      const lab = g.querySelector(':scope > label'), ctl = g.querySelector('input:not([type=radio]):not([type=checkbox]), select, textarea');
+      if (!lab || !ctl || lab.htmlFor || lab.contains(ctl)) return;
+      if (!ctl.id) ctl.id = 'epf-' + ++fid;
+      lab.htmlFor = ctl.id;
+    });
+    root.querySelectorAll('input, select, textarea').forEach((el) => {
+      if (['hidden', 'button', 'submit'].includes(el.type) || named(el)) return;
+      let name = '';
+      const td = el.closest('td'), ci = el.closest('.check-item'), tr = el.closest('tr');
+      if (ci) name = txt(ci.querySelector('.check-label'));
+      else if (td && tr) { const first = txt(tr.cells[0]); name = [first !== txt(td) ? first : '', colHead(td)].filter(Boolean).join(' — '); }
+      if (!name) name = el.placeholder || el.name || el.id || 'value';
+      if (el.type === 'radio') name += ': ' + el.value;
+      el.setAttribute('aria-label', name.slice(0, 120));
+    });
+    root.querySelectorAll('.table-wrap, .gi-grid .card').forEach((w) => {
+      if (w.hasAttribute('tabindex') || w.scrollWidth <= w.clientWidth + 1) return;
+      w.tabIndex = 0; w.setAttribute('role', 'region');
+      const base = txt(w.closest('.section, .v3-sec, .card')?.querySelector('.v3-sec-name, .section-title, h2, h3')) || 'Table';
+      let lbl = base, k = 2; while (document.querySelector(`[role=region][aria-label="${CSS.escape(lbl)}"]`)) lbl = `${base} (${k++})`;
+      w.setAttribute('aria-label', lbl);
+    });
+    root.querySelectorAll('th').forEach((th) => { if (!txt(th) && !th.querySelector('.sr-only')) th.insertAdjacentHTML('beforeend', '<span class="sr-only">Actions</span>'); });
+  }
+  let a11yT;
+  new MutationObserver(() => { clearTimeout(a11yT); a11yT = setTimeout(a11y, 200); }).observe(root, { childList: true, subtree: true });
+  addEventListener('load', () => setTimeout(a11y, 30));
+
   if (!HAS_BAR) { if (drawer) setDrawer(!!store.get(DKEY, false) && innerWidth >= 1360, false); return; }
 
   /* ---------- what counts as a field ---------- */
@@ -175,18 +218,21 @@
     emergencyGen: [['Blackout to emergency power', '[name="startToPower"]', null, 's', (v) => v <= 45, '≤ 45 s (SOLAS II-1/42)']],
     seatrial: [['Mean speed (mean of means)', '#mean-speed', '#speed-result'], ['Max cylinder exhaust deviation', '#cyl-maxdev', '#cyl-result'], ['Steering gear', null, '#steering-result'], ['SFOC', '#fc-sfoc', null], ['Crash stop time', '#cs-time', null, 's']],
   };
+  // modules without OK/Fail items show what they actually record instead
+  const LOG_TILE = { longtrial: ['Readings', 'logged so far', () => EP.load('lt-readings', []).length], predictive: ['Log entries', 'running-hours and performance', () => EP.load('pred-hours', []).length + EP.load('pred-perf', []).length] };
   const sum = document.createElement('section');
   sum.className = 'v3-sum';
   sum.innerHTML = `
     <div class="v3-tiles">
       <div class="v3-tile"><span>Filled</span><strong data-sum="filled">—</strong><small data-sum="filled-sub"></small></div>
+      ${LOG_TILE[MOD] ? `<div class="v3-tile"><span>${LOG_TILE[MOD][0]}</span><strong data-sum="log">0</strong><small>${LOG_TILE[MOD][1]}</small></div>` : ''}
       <div class="v3-tile ok"><span>OK</span><strong data-sum="ok">0</strong><small>items passed</small></div>
       <div class="v3-tile fail"><span>Fail</span><strong data-sum="fail">0</strong><small>items failed</small></div>
       <div class="v3-tile check"><span>Check</span><strong data-sum="check">0</strong><small>readings outside limits</small></div>
     </div>
     <div class="v3-sum-grid">
-      <div class="v3-panel"><h3>Needs attention</h3><ul class="v3-issues" data-sum="issues"></ul></div>
-      <div class="v3-panel"><h3 data-sum="gate-title">Before it can be marked complete</h3><ul class="v3-gate" data-sum="gate"></ul><div data-sum="keys"></div></div>
+      <div class="v3-panel"><h2>Needs attention</h2><ul class="v3-issues" data-sum="issues"></ul></div>
+      <div class="v3-panel"><h2 data-sum="gate-title">Before it can be marked complete</h2><ul class="v3-gate" data-sum="gate"></ul><div data-sum="keys"></div></div>
     </div>`;
   if (MOD === 'signoff') sum.classList.add('v3-sum-signoff');
   bar.insertAdjacentElement('afterend', sum);
@@ -263,6 +309,9 @@
     sum.querySelector('[data-sum="filled"]').textContent = pct + '%';
     sum.querySelector('[data-sum="filled-sub"]').textContent = `${r.filled} of ${r.total} fields`;
     sum.querySelector('[data-sum="ok"]').textContent = r.ok;
+    if (LOG_TILE[MOD]) sum.querySelector('[data-sum="log"]').textContent = LOG_TILE[MOD][2]();
+    const noItems = !secs.some((s) => !s.skip && s.body.querySelector('input[type=radio]'));
+    sum.classList.toggle('v3-noitems', noItems); bar.classList.toggle('v3-noitems', noItems);
     sum.querySelector('[data-sum="fail"]').textContent = r.fail;
     sum.querySelector('[data-sum="check"]').textContent = r.check;
     sum.querySelector('[data-sum="issues"]').innerHTML = r.issues.length
@@ -275,7 +324,7 @@
       : status === 'done' || status === 'signed' ? `<li class="none">${status === 'signed' ? 'Read-only. Export and print still work.' : 'Editing any field moves it back to In progress.'}</li>`
       : gate.length ? gate.map((g) => `<li>${esc(g)}</li>`).join('') : '<li class="ready">Ready: press Mark complete.</li>';
     const keys = KEYS();
-    sum.querySelector('[data-sum="keys"]').innerHTML = keys.length ? `<h3 class="mt">Key results</h3><table class="v3-keys">${keys.map((k) => `<tr><td>${esc(k.label)}</td><td><strong>${esc(k.value)}</strong>${k.lim ? `<small>${esc(k.lim)}</small>` : ''}</td><td>${k.ok === true ? '<span class="v3-chip ok">PASS</span>' : k.ok === false ? '<span class="v3-chip fail">FAIL</span>' : ''}</td></tr>`).join('')}</table>` : '';
+    sum.querySelector('[data-sum="keys"]').innerHTML = keys.length ? `<h2 class="mt">Key results</h2><table class="v3-keys">${keys.map((k) => `<tr><td>${esc(k.label)}</td><td><strong>${esc(k.value)}</strong>${k.lim ? `<small>${esc(k.lim)}</small>` : ''}</td><td>${k.ok === true ? '<span class="v3-chip ok">PASS</span>' : k.ok === false ? '<span class="v3-chip fail">FAIL</span>' : ''}</td></tr>`).join('')}</table>` : '';
     snapshot(r, pct, gate, keys);
   }
 

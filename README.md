@@ -67,3 +67,10 @@ Limits follow SOLAS II-1, IACS UR M3 and E13, IMO MSC.137(76), IEEE 43 and ISO 3
 - **Sidebar** shows each module's status and progress.
 - Each module saves a small progress snapshot (`ep-progress-<module>`, per set for the D.G.) that the overview and sidebar read. Stored field names and keys are unchanged.
 - Fix: the D.G. step-load table header (Electrical spanned 5 columns instead of 6, so Result sat over the coolant column).
+
+## v3.1 (audit)
+
+- Accessibility (axe-core, WCAG 2 A/AA, every page, light and dark, phone and desktop): from about 1,950 flagged elements to none. Every field is now linked to its label, or named from its table column and row; scrollable tables and diagrams can be reached by keyboard; headings are in order; small labels, badges, unselected result buttons and links inside text have enough contrast.
+- Long Trial and Predictive show a readings / log-entries count instead of OK and Fail tiles they do not use.
+- The overview ring no longer shows a dot at 0 %.
+- User Guide (module section) rewritten where it still described v1: the old dashboard, backup buttons, "works fully offline", the D.G. step limits (now ±2.5 % voltage per IACS UR E13, ±5 % frequency, ±5 % kW), speed as the mean of means, steering under SOLAS II-1/29, and finalise/lock rules.

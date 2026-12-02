@@ -32,7 +32,7 @@ const raci = [
 
   <div class="ep-dash-grid">
     <div class="card" id="team">
-      <div class="card-head"><h3>Team &amp; roles</h3><span class="badge badge-na" data-user-badge>not set</span></div>
+      <div class="card-head"><h2>Team &amp; roles</h2><span class="badge badge-na" data-user-badge>not set</span></div>
       <p class="muted">Who is entering data on this device. Every status change, reset and sign-off is logged with this name.</p>
       <div class="form-row col-2">
         <div class="form-group"><label for="ep-user-name">Your name</label><input id="ep-user-name" type="text" autocomplete="name" placeholder="e.g. A. Kumar" /></div>
@@ -44,7 +44,7 @@ const raci = [
     </div>
 
     <div class="card">
-      <div class="card-head"><h3>Responsibility map</h3></div>
+      <div class="card-head"><h2>Responsibility map</h2></div>
       <div class="table-wrap"><table class="raci">
         <thead><tr><th>Activity</th><th>Test engineer</th><th>Superintendent</th><th>Surveyor</th></tr></thead>
         <tbody>{raci.map(([a, ...r]) => <tr><td>{a}</td>{r.map((x) => <td class={`r-${x}`}>{x}</td>)}</tr>)}</tbody>
@@ -53,7 +53,7 @@ const raci = [
     </div>
 
     <div class="card" id="activity">
-      <div class="card-head"><h3>Activity log</h3><button class="btn btn-outline" type="button" data-audit-csv>CSV</button></div>
+      <div class="card-head"><h2>Activity log</h2><button class="btn btn-outline" type="button" data-audit-csv>CSV</button></div>
       <div class="table-wrap audit"><table><thead><tr><th>When</th><th>Who</th><th>Module</th><th>What</th></tr></thead><tbody data-audit></tbody></table></div>
     </div>
 
@@ -61,7 +61,7 @@ const raci = [
 
   <div class="section-title" id="data">Data management</div>
   <div class="card ep-dm">
-    <div class="card-head"><h3>Saved data by module</h3><span class="badge badge-na" data-dm-lock>not locked</span></div>
+    <div class="card-head"><h2>Saved data by module</h2><span class="badge badge-na" data-dm-lock>not locked</span></div>
     <p class="muted">Everything is saved in this browser only. Export keeps a copy; Reopen sends a completed module back to In progress; Reset clears it.</p>
     <div class="table-wrap"><table class="dm-table">
       <thead><tr><th>Module</th><th>Status</th><th>Records</th><th>Last change</th><th>Actions</th></tr></thead>
@@ -71,7 +71,7 @@ const raci = [
 
   <div class="ep-dash-grid">
     <div class="card" id="reset">
-      <div class="card-head"><h3>Reset</h3></div>
+      <div class="card-head"><h2>Reset</h2></div>
       <p class="muted">Clears saved readings so a test can be repeated. Export first: a reset cannot be undone. Signed modules must be unlocked by the surveyor before they can be reset.</p>
       <div class="form-row col-2">
         <div class="form-group"><label for="ep-reset-mod">What to clear</label>
@@ -88,13 +88,13 @@ const raci = [
     </div>
 
     <div class="card">
-      <div class="card-head"><h3>Export and restore</h3></div>
+      <div class="card-head"><h2>Export and restore</h2></div>
       <p class="muted">A full backup holds every module, the project, signatures, statuses and the activity log.</p>
       <div class="btn-row"><button class="btn btn-primary" type="button" data-backup>Export full backup</button>
         <label class="btn btn-outline dm-file">Restore from file<input type="file" accept=".json,application/json" data-restore /></label></div>
       <p class="fine">Restoring a full backup replaces all data on this device (your name, role and theme are kept). A module file replaces only that module. Restore is refused while the record is signed and locked, unless you are the class surveyor.</p>
 
-      <div class="card-head mt"><h3>Start a new project</h3></div>
+      <div class="card-head mt"><h2>Start a new project</h2></div>
       <p class="muted">For the next vessel. Clears all data and the activity log after you have downloaded the archive.</p>
       <div class="form-row col-2">
         <div class="form-group"><label>Step 1</label><button class="btn btn-outline" type="button" data-new-archive>1. Download archive</button></div>
@@ -106,13 +106,13 @@ const raci = [
 
   <div class="ep-dash-grid">
     <div class="card">
-      <div class="card-head"><h3>How to</h3></div>
+      <div class="card-head"><h2>How to</h2></div>
       {howTo.map((h) => (
         <details class="dm-how"><summary>{h.q}</summary><ol>{h.steps.map((s) => <li>{s}</li>)}</ol>{h.note && <p class="fine">{h.note}</p>}</details>
       ))}
     </div>
     <div class="card">
-      <div class="card-head"><h3>What each export contains</h3></div>
+      <div class="card-head"><h2>What each export contains</h2></div>
       <div class="table-wrap"><table class="dm-exp"><thead><tr><th>Export</th><th>Format</th><th>Where</th><th>Contains</th></tr></thead>
         <tbody>{exportsTable.map(([a, b, c, d]) => <tr><td><strong>{a}</strong></td><td>{b}</td><td>{c}</td><td>{d}</td></tr>)}</tbody></table></div>
     </div>

@@ -8,7 +8,7 @@
   --font-sans: 'Geist', system-ui, sans-serif;
   --font-mono: 'Geist Mono', ui-monospace, monospace;
 
-  --ink: #0A0B12; --ink-2: #2A2E3A; --muted: #4B5263; --faint: #6B7280;
+  --ink: #0A0B12; --ink-2: #2A2E3A; --muted: #4B5263; --faint: #5E6573;
   --bg: #FBFBFD; --card: #FFFFFF; --plate: #F3F4F8; --plate-2: #F6F7FA;
   --border: #E5E7EF; --border-2: #D6D9E3;
 
@@ -111,7 +111,7 @@ button, input, select { font: inherit; color: inherit; }
 /* ---- Print / PDF: light colours, no controls, source line ---- */
 @media print {
   :root, :root[data-theme='dark'] {
-    --ink: #0A0B12; --ink-2: #2A2E3A; --muted: #4B5263; --faint: #6B7280;
+    --ink: #0A0B12; --ink-2: #2A2E3A; --muted: #4B5263; --faint: #5E6573;
     --bg: #FFFFFF; --card: #FFFFFF; --plate: #F3F4F8; --plate-2: #F6F7FA; --border: #D6D9E3; --border-2: #C7CBD6;
     --action: #6D28D9; --action-tint: #F3EEFF; --action-line: #DDD6FE;
     --pass: #15803D; --pass-tint: #DCFCE7; --pass-line: #BBF7D0; --pass-ink: #166534;
@@ -141,3 +141,4 @@ button, input, select { font: inherit; color: inherit; }
 .dg .digit.mid { fill: var(--action-tint); stroke: var(--action); }
 .dg .digit.chk { fill: var(--warn-tint); stroke: var(--warn); }
 .dg text.big { font-size: 20px; font-weight: 600; }
+.credit a { text-decoration: underline; text-underline-offset: 2px; }

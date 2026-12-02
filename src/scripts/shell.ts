@@ -24,6 +24,17 @@ export function initShell() {
   document.querySelector('[data-menu-close]')?.addEventListener('click', () => setMenu(false));
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setMenu(false); });
 
+  // Scrollable areas outside module pages (tables, diagrams, logs) can be reached and scrolled by keyboard
+  addEventListener('load', () => {
+    const seen = new Set<string>();
+    document.querySelectorAll<HTMLElement>('.table-wrap, .scroll, .lc, .audit, .ov-table-wrap, .gi-grid .card').forEach((w) => {
+      if (w.hasAttribute('tabindex') || w.closest('.ep-drawer') || (w.scrollWidth <= w.clientWidth + 1 && w.scrollHeight <= w.clientHeight + 1)) return;
+      const base = (w.closest('section, .card, .section, figure')?.querySelector('h2, h3, .section-title, figcaption')?.textContent || 'Scrollable area').replace(/\s+/g, ' ').trim().slice(0, 60);
+      let lbl = base, k = 2; while (seen.has(lbl)) lbl = `${base} (${k++})`;
+      seen.add(lbl); w.tabIndex = 0; if (w.tagName !== 'FIGURE') w.setAttribute('role', 'region'); w.setAttribute('aria-label', lbl);
+    });
+  });
+
   const sb = document.querySelector<HTMLElement>('.sidebar');
   if (!sb) return;
 
