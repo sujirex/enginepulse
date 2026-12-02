@@ -1,10 +1,10 @@
-/** v2.2 data management: how-to steps and export formats, shared by the dashboard and the user guide. */
+/** v2.2 data management: how-to steps and export formats, shared by Records & data and the user guide. */
 
 export const howTo: { q: string; steps: string[]; note?: string }[] = [
   {
     q: 'Repeat one test from scratch',
     steps: [
-      'Dashboard → Data management: press Export on that module\'s row to keep a copy of the old readings.',
+      'Records & data → Data management: press Export on that module\'s row to keep a copy of the old readings.',
       'Press Reset on the same row. The module is picked in the Reset box below the table.',
       'Type RESET and press Reset. The readings are cleared and the module goes back to Pending.',
     ],
@@ -54,7 +54,7 @@ export const howTo: { q: string; steps: string[]; note?: string }[] = [
 ];
 
 export const exportsTable: [string, string, string, string][] = [
-  ['Full backup', 'JSON', 'Dashboard → Data management', 'Every module, project data, sign-off, signatures, statuses and the activity log. Restoring it replaces all data on the device.'],
+  ['Full backup', 'JSON', 'Records & data → Data management', 'Every module, project data, sign-off, signatures, statuses and the activity log. Restoring it replaces all data on the device.'],
   ['Module file', 'JSON', 'Export on a module row', 'One module\'s readings and status. Restoring it replaces only that module.'],
   ['Activity log', 'CSV', 'Activity log card', 'Time, name, role, module, action and detail of every change. Opens in Excel.'],
   ['Test sheets', 'Excel / PDF', 'Buttons at the bottom of each module', 'The readings tables of that module, laid out for printing.'],

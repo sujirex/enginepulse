@@ -14,6 +14,7 @@ const MODULES = [
 
 function renderModules() {
   const grid = document.getElementById('module-grid');
+  if (!grid) return;   // v3: module tiles live on the overview page
   grid.innerHTML = MODULES.map(m => {
     const status = getModuleStatus(m.key);
     return `<a class="module-card status-${status}" href="${m.href}">
@@ -26,6 +27,7 @@ function renderModules() {
 }
 
 function renderStats() {
+  if (!document.getElementById('stats-row')) return;
   const statuses = MODULES.map(m => getModuleStatus(m.key));
   const done    = statuses.filter(s => s === 'done' || s === 'signed').length;
   const signed  = statuses.filter(s => s === 'signed').length;

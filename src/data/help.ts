@@ -83,7 +83,7 @@ export const HELP: Record<string, ModuleHelp> = {
   signoff: {
     intro: 'The surveyor reviews the modules, signs on screen, and the app builds a signed certificate or a combined report from everything recorded.',
     steps: [
-      'Check that each module you need is marked complete on the dashboard.',
+      'Check that each module you need is marked complete on the Overview.',
       'Enter the surveyor and witness details, select the tests covered and sign in the box.',
       'Generate the signed PDF certificate, or the combined trial report with every module\'s data.',
       'Finalise to lock the record. Unlock only if something must be corrected, and generate the report again.',

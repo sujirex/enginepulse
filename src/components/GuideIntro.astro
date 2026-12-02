@@ -9,9 +9,9 @@ const statuses = [
   ['Signed', 'Set when the surveyor finalises the sign-off. The module becomes read-only (export and print still work).'],
 ];
 const faq = [
-  ['My entries disappeared after a reload.', 'Records live in this browser. Private/incognito windows and "clear site data" wipe them. Use Export full backup (dashboard → Data management) before trials and after each day, and Restore from file to bring them back.'],
+  ['My entries disappeared after a reload.', 'Records live in this browser. Private/incognito windows and "clear site data" wipe them. Use Export full backup (Records & data → Data management) before trials and after each day, and Restore from file to bring them back.'],
   ['Can I work on two devices?', 'Not at the same time: each browser keeps its own copy. Export on one device and restore on the other. A full backup replaces all data on the receiving device; a module file replaces only that module.'],
-  ['"Mark complete" does nothing.', 'A yellow notice lists what is missing: usually your name and role (dashboard → Team & roles), the overall result, or remarks for failed items.'],
+  ['"Mark complete" does nothing.', 'A yellow notice lists what is missing: usually your name and role (Records & data → Team & roles), the overall result, or remarks for failed items.'],
   ['The sign-off will not finalise.', 'Only the Class surveyor role can finalise. The surveyor name, survey date and signature are required, and every selected test must be Complete.'],
   ['I need to correct a signed record.', 'The surveyor unlocks it on the Sign-off page and gives a reason (kept in the activity log). Signed tests return to Complete; correct, then finalise again.'],
   ['A badge says CHECK.', 'The reading is outside the class band or off the target load; the reason is written under the badge. The Rules & Limits page lists each limit and its source.'],
@@ -23,12 +23,14 @@ const faq = [
     <div class="card">
       <h2>Quick start</h2>
       <ol>
-        <li><strong>Dashboard → Team &amp; roles:</strong> enter your name and role (test engineer, owner's superintendent or class surveyor).</li>
-        <li><strong>Dashboard → Project set-up:</strong> vessel, engine and generator particulars. Rated values drive the target loads and the pass/fail checks.</li>
-        <li><strong>Run each test module</strong> from the sidebar. Open its <em>Procedure, limits &amp; diagram</em> panel for the steps and the limits applied. Entries save as you type.</li>
-        <li><strong>Mark complete</strong> at the bottom of each module when the overall result is set.</li>
+        <li><strong>Records &amp; data → Team &amp; roles:</strong> enter your name and role (test engineer, owner's superintendent or class surveyor).</li>
+        <li><strong>Project set-up:</strong> vessel, engine and generator particulars. Rated values drive the target loads and the pass/fail checks.</li>
+        <li><strong>Overview:</strong> the home page. It shows overall progress, what to do next, every module's fields filled, failed items and readings outside limits, and the key results.</li>
+        <li><strong>Run each test module</strong> from the sidebar (the dot and % beside each name show its status). The bar at the top of a module shows progress, jumps to any section, and holds <em>Procedure &amp; limits</em>, Excel, Print and <em>Mark complete</em>. Entries save as you type.</li>
+        <li><strong>Checklists:</strong> press <em>All OK</em> on a section, then change the items that did not pass. Failed rows turn red and are listed under <em>Needs attention</em>; click one to jump to it.</li>
+        <li><strong>Mark complete</strong> when the overall result is set; the summary lists anything still missing.</li>
         <li><strong>Surveyor Sign-off:</strong> the surveyor selects the completed tests, signs and finalises. Generate the signed certificate or the combined trial report (PDF).</li>
-        <li><strong>Export backup</strong> (dashboard) at the end of each day.</li>
+        <li><strong>Export a full backup</strong> (Records &amp; data) at the end of each day.</li>
       </ol>
     </div>
     <div class="card">

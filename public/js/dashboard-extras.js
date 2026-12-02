@@ -2,7 +2,7 @@
 'use strict';
 document.addEventListener('DOMContentLoaded', function () {
   const MODS = ['commissioning', 'dgtest', 'emergencyGen', 'switchboard', 'seatrial', 'longtrial', 'predictive'];
-  const ROUTE = { commissioning: '/commissioning/', dgtest: '/dg-test/', emergencyGen: '/emergency-generator/', switchboard: '/switchboard/', seatrial: '/sea-trial/', longtrial: '/long-trial/', predictive: '/predictive/', signoff: '/sign-off/', project: '#project-form' };
+  const ROUTE = { commissioning: '/commissioning/', dgtest: '/dg-test/', emergencyGen: '/emergency-generator/', switchboard: '/switchboard/', seatrial: '/sea-trial/', longtrial: '/long-trial/', predictive: '/predictive/', signoff: '/sign-off/', project: '/project/' };
   const T = EP_TITLES;
   const filled = (v) => v != null && v !== '' && (Array.isArray(v) ? v.length > 0 : typeof v === 'object' ? Object.values(v).some((x) => x !== '' && x !== false && x != null) : true);
   const hasData = (mod) => epKeysOf(mod).some((k) => k !== 'dg-active-unit' && filled(EP.load(k, null)));
@@ -118,6 +118,9 @@ document.addEventListener('DOMContentLoaded', function () {
     if (p.blocked) { toast(p.blocked, 'fail'); return; }
     if (resetConf.value.trim() !== 'RESET') { toast('Type RESET in the box to confirm', 'warn'); resetConf.focus(); return; }
     p.keys.forEach((k) => EP.remove(k));
+    // v3: drop the progress snapshots of what was cleared so the overview and sidebar start again
+    const prog = epAllKeys().filter((k) => k.startsWith('progress-'));
+    prog.filter((k) => v === '__all' || (p.dgSet ? k === 'progress-dgtest-' + p.dgSet : p.mods.some((m) => k === 'progress-' + m || k.startsWith('progress-' + m + '-')))).forEach((k) => EP.remove(k));
     p.mods.forEach((m) => EP.save('status-' + m, 'pending'));
     if (p.dgSet) {
       const left = ['dg1', 'dg2', 'dg3'].some((u) => DG_SET(u).some((k) => filled(EP.load(k, null))));

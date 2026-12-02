@@ -1,0 +1,160 @@
+---
+/** v3 overview: vessel heading, overall progress, next steps, module table with progress and results, key results, activity. */
+import { TOOLS } from '../data/registry';
+const tools = TOOLS.filter((t) => t.section === 'Tools' || t.section === 'Reference');
+---
+<div class="ov">
+  <header class="ov-head">
+    <div class="ov-id">
+      <p class="ov-kicker">Project overview</p>
+      <h1 data-ov-vessel>Vessel not set</h1>
+      <p class="ov-sub" data-ov-sub>Start with Project set-up: vessel, engine and generator particulars drive every target and limit check.</p>
+      <div class="ov-actions">
+        <a class="ov-btn primary" href="/project/">Project set-up</a>
+        <a class="ov-btn" href="/records/">Records &amp; data</a>
+        <a class="ov-btn" href="/sign-off/">Sign-off &amp; reports</a>
+      </div>
+    </div>
+    <figure class="ov-ring" aria-label="Overall progress">
+      <div class="ov-dial">
+      <svg viewBox="0 0 120 120" width="132" height="132" aria-hidden="true">
+        <circle cx="60" cy="60" r="50" class="ring-bg" />
+        <circle cx="60" cy="60" r="50" class="ring-fg" data-ov-ring pathLength="100" stroke-dasharray="0 100" transform="rotate(-90 60 60)" />
+      </svg>
+      <div class="ov-ring-txt"><strong data-ov-pct>0%</strong><span>overall</span></div>
+      </div>
+      <figcaption>Completed or signed modules count 100 %; others by fields filled.</figcaption>
+    </figure>
+  </header>
+
+  <div class="ov-kpis">
+    <div class="ov-kpi"><span>Complete</span><strong data-kpi="done">0 / 7</strong><small>test modules</small></div>
+    <div class="ov-kpi"><span>Signed off</span><strong data-kpi="signed">0</strong><small data-kpi="lock">not finalised</small></div>
+    <div class="ov-kpi fail"><span>Failed items</span><strong data-kpi="fail">0</strong><small>across all modules</small></div>
+    <div class="ov-kpi check"><span>Outside limits</span><strong data-kpi="check">0</strong><small>readings marked CHECK</small></div>
+  </div>
+
+  <div class="ov-grid">
+    <section class="ov-card">
+      <h2>Next steps</h2>
+      <ol class="ov-next" data-ov-next></ol>
+    </section>
+    <section class="ov-card">
+      <h2>Key results</h2>
+      <div data-ov-keys></div>
+    </section>
+  </div>
+
+  <section class="ov-card">
+    <div class="ov-card-head"><h2>Test modules</h2><span class="ov-legend"><i class="l-wip"></i>In progress <i class="l-done"></i>Complete <i class="l-signed"></i>Signed</span></div>
+    <div class="ov-table-wrap"><table class="ov-table">
+      <thead><tr><th>Module</th><th>Status</th><th class="w-prog">Filled</th><th class="num">OK</th><th class="num">Fail</th><th class="num">Check</th><th>Updated</th></tr></thead>
+      <tbody data-ov-rows></tbody>
+    </table></div>
+    <p class="ov-fine">Progress and results are taken from each module the last time it was opened on this device. Open a module to refresh its figures.</p>
+  </section>
+
+  <div class="ov-grid">
+    <section class="ov-card">
+      <div class="ov-card-head"><h2>Recent activity</h2><a href="/records/#activity">Full log</a></div>
+      <ul class="ov-feed" data-ov-feed></ul>
+    </section>
+    <section class="ov-card">
+      <h2>Engineering tools &amp; reference</h2>
+      <div class="ov-tools">{tools.map((t) => <a href={t.href}><strong>{t.title}</strong><span>{t.desc}</span></a>)}</div>
+    </section>
+  </div>
+</div>
+
+<style is:global>
+  .ov { max-width: 1180px; margin: 0 auto; }
+  .ov-head { display: flex; gap: 24px; align-items: center; justify-content: space-between; padding: 22px 24px; border: 1px solid var(--border); border-radius: 20px; background: var(--card); box-shadow: var(--shadow); margin-bottom: 12px; position: relative; overflow: hidden; }
+  .ov-head::before { content: ''; position: absolute; inset: 0 0 auto 0; height: 3px; background: var(--aurora); }
+  .ov-kicker { margin: 0; font: 600 11px var(--font-mono); text-transform: uppercase; letter-spacing: .1em; color: var(--muted); }
+  .ov-id h1 { margin: 4px 0 4px; font-size: 30px; letter-spacing: -.035em; line-height: 1.15; }
+  .ov-sub { margin: 0; color: var(--muted); font-size: 14px; max-width: 640px; }
+  .ov-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
+  .ov-btn { display: inline-flex; padding: 8px 15px; border-radius: 999px; border: 1px solid var(--border); background: var(--card); color: var(--ink); font-size: 13px; font-weight: 600; }
+  .ov-btn:hover { background: var(--plate); color: var(--ink); }
+  .ov-btn.primary { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  .ov-ring { margin: 0; position: relative; display: grid; justify-items: center; gap: 4px; flex: none; }
+  .ov-ring .ring-bg { fill: none; stroke: var(--plate); stroke-width: 11; }
+  .ov-ring .ring-fg { fill: none; stroke: var(--action); stroke-width: 11; stroke-linecap: round; transition: stroke-dasharray .6s var(--ease); }
+  .ov-dial { position: relative; width: 132px; height: 132px; } .ov-dial svg { width: 100%; height: 100%; display: block; }
+  .ov-ring-txt { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; }
+  .ov-ring-txt strong { font: 700 28px var(--font-mono); letter-spacing: -.04em; }
+  .ov-ring-txt span { font-size: 11.5px; color: var(--muted); }
+  .ov-ring figcaption { max-width: 170px; font-size: 11px; color: var(--faint); text-align: center; line-height: 1.35; }
+  .ov-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 12px; }
+  .ov-kpi { padding: 14px 16px; border: 1px solid var(--border); border-radius: 16px; background: var(--card); display: grid; gap: 2px; }
+  .ov-kpi span { font: 600 10.5px var(--font-mono); text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+  .ov-kpi strong { font: 700 26px var(--font-mono); letter-spacing: -.04em; }
+  .ov-kpi small { font-size: 12px; color: var(--muted); }
+  .ov-kpi.fail strong { color: var(--fail); } .ov-kpi.check strong { color: var(--warn); }
+  .ov-kpi.fail strong:is([data-zero]), .ov-kpi.check strong:is([data-zero]) { color: var(--ink); }
+  .ov-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; margin-bottom: 12px; }
+  .ov-card { padding: 16px 18px; border: 1px solid var(--border); border-radius: 18px; background: var(--card); box-shadow: var(--shadow); min-width: 0; }
+  .ov > .ov-card { margin-bottom: 12px; }
+  .ov-card h2 { margin: 0 0 10px; font-size: 15.5px; letter-spacing: -.01em; }
+  .ov-card-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+  .ov-card-head h2 { margin: 0; } .ov-card-head a { font-size: 13px; font-weight: 600; }
+  .ov-next { list-style: none; margin: 0; padding: 0; counter-reset: n; }
+  .ov-next li { counter-increment: n; display: grid; grid-template-columns: 26px 1fr; gap: 10px; padding: 9px 0; border-top: 1px solid var(--border); font-size: 13.5px; }
+  .ov-next li:first-child { border-top: 0; padding-top: 2px; }
+  .ov-next li::before { content: counter(n); width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font: 700 12px var(--font-mono); background: var(--action-tint); color: var(--action); }
+  .ov-next li.warn::before { background: var(--warn-tint); color: var(--warn-ink); } .ov-next li.bad::before { background: var(--fail-tint); color: var(--fail-ink); } .ov-next li.good::before { content: '✓'; background: var(--pass-tint); color: var(--pass-ink); }
+  .ov-next a { font-weight: 650; color: var(--ink); } .ov-next a:hover { color: var(--action); }
+  .ov-next small { display: block; color: var(--muted); font-size: 12.5px; margin-top: 2px; }
+  .ov-legend { display: flex; gap: 6px 12px; align-items: center; flex-wrap: wrap; font-size: 12px; color: var(--muted); }
+  .ov-legend i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; margin-right: -6px; }
+  .l-wip { background: var(--warn); } .l-done { background: var(--pass); } .l-signed { background: var(--action); }
+  .ov-table-wrap { overflow-x: auto; }
+  .ov-table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  .ov-table th { text-align: left; font: 600 11px var(--font-mono); text-transform: uppercase; letter-spacing: .06em; color: var(--muted); padding: 8px 10px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+  .ov-table td { padding: 10px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+  .ov-table tr:last-child td { border-bottom: 0; }
+  .ov-table tbody tr:hover td { background: var(--plate); }
+  .ov-table .num { text-align: right; font-family: var(--font-mono); width: 56px; }
+  .ov-table td.num.z { color: var(--faint); }
+  .ov-table td.num.fail:not(.z) { color: var(--fail); font-weight: 700; } .ov-table td.num.check:not(.z) { color: var(--warn); font-weight: 700; }
+  .ov-table .w-prog { width: 30%; }
+  .ov-mod a { font-weight: 650; color: var(--ink); } .ov-mod a:hover { color: var(--action); }
+  .ov-mod small { display: block; font-size: 12px; color: var(--muted); margin-top: 1px; }
+  .ov-bar { display: flex; align-items: center; gap: 10px; }
+  .ov-bar .track { flex: 1; height: 8px; border-radius: 999px; background: var(--plate); overflow: hidden; display: flex; gap: 2px; }
+  .ov-bar .fill { height: 100%; border-radius: 999px; background: var(--warn); }
+  .ov-bar .fill.done { background: var(--pass); } .ov-bar .fill.signed { background: var(--action); } .ov-bar .fill.pending { background: var(--border-2); }
+  .ov-bar b { font: 600 12px var(--font-mono); min-width: 38px; text-align: right; }
+  .ov-st { display: inline-block; font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px; border: 1px solid; white-space: nowrap; }
+  .ov-when { font: 12px var(--font-mono); color: var(--muted); white-space: nowrap; }
+  .ov-fine { margin: 10px 0 0; font-size: 12px; color: var(--faint); }
+  .ov-keys { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .ov-keys td { padding: 7px 4px; border-top: 1px solid var(--border); vertical-align: top; }
+  .ov-keys tr:first-child td { border-top: 0; }
+  .ov-keys td:first-child { color: var(--muted); width: 46%; } .ov-keys td:first-child small { display: block; color: var(--faint); font-size: 11.5px; }
+  .ov-keys strong { font-family: var(--font-mono); } .ov-keys td:last-child { text-align: right; }
+  .ov-empty { color: var(--muted); font-size: 13.5px; margin: 0; }
+  .ov-feed { list-style: none; margin: 0; padding: 0; font-size: 13px; }
+  .ov-feed li { display: grid; grid-template-columns: 92px 1fr; gap: 10px; padding: 7px 0; border-top: 1px solid var(--border); }
+  .ov-feed li:first-child { border-top: 0; }
+  .ov-feed time { font: 11.5px var(--font-mono); color: var(--muted); }
+  .ov-feed b { font-weight: 600; } .ov-feed span { color: var(--ink-2); }
+  .ov-tools { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .ov-tools a { display: grid; gap: 2px; padding: 9px 11px; border: 1px solid var(--border); border-radius: 12px; color: var(--ink); }
+  .ov-tools a:hover { border-color: var(--action-line); background: var(--action-tint); color: var(--ink); }
+  .ov-tools strong { font-size: 13px; } .ov-tools span { font-size: 12px; color: var(--muted); line-height: 1.35; }
+  @media (max-width: 900px) {
+    .ov-head { flex-direction: column-reverse; align-items: flex-start; padding: 18px; }
+    .ov-ring { display: flex; align-items: center; gap: 14px; } .ov-dial { width: 92px; height: 92px; } .ov-ring-txt strong { font-size: 20px; } .ov-ring figcaption { text-align: left; }
+    .ov-id h1 { font-size: 24px; }
+    .ov-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .ov-grid { grid-template-columns: 1fr; }
+    .ov-tools { grid-template-columns: 1fr; }
+    .ov-table thead { display: none; }
+    .ov-table, .ov-table tbody, .ov-table tr, .ov-table td { display: block; }
+    .ov-table tr { padding: 10px 0; border-bottom: 1px solid var(--border); display: grid; grid-template-columns: 1fr auto; gap: 6px 10px; }
+    .ov-table td { border: 0; padding: 0; }
+    .ov-table td.num, .ov-table td.ov-whentd { display: none; }
+    .ov-table td.w-prog { grid-column: 1 / -1; }
+  }
+</style>

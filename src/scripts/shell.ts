@@ -27,6 +27,23 @@ export function initShell() {
   const sb = document.querySelector<HTMLElement>('.sidebar');
   if (!sb) return;
 
+  // Module status and progress next to each test link (from the module's last progress snapshot)
+  const load = (k: string) => { try { const v = store.get('ep-' + k); return v ? JSON.parse(v) : null; } catch { return null; } };
+  const locked = !!load('signoff-locked');
+  sb.querySelectorAll<HTMLElement>('[data-nav-st]').forEach((el) => {
+    const key = el.dataset.navSt!;
+    if (key === 'signoff') { el.className = 'nav-st' + (locked ? ' signed' : ''); el.title = locked ? 'Finalised and locked' : 'Not finalised'; return; }
+    let st = load('status-' + key) || 'pending';
+    if (st === 'signed' && !locked) st = 'done';
+    const snaps = key === 'dgtest' ? ['dg1', 'dg2', 'dg3'].map((u) => load('progress-dgtest-' + u)).filter(Boolean) : [load('progress-' + key)].filter(Boolean);
+    const filled = snaps.reduce((a, s) => a + (s.filled || 0), 0), total = snaps.reduce((a, s) => a + (s.total || 0), 0);
+    const bad = snaps.reduce((a, s) => a + (s.fail || 0) + (s.check || 0), 0);
+    const pct = st === 'done' || st === 'signed' ? 100 : st === 'pending' ? 0 : total ? Math.round((filled / total) * 100) : 0;
+    el.className = `nav-st ${st}${bad ? ' bad' : ''}`;
+    el.textContent = st === 'pending' && !pct ? '' : `${pct}%`;
+    el.title = `${{ pending: 'Pending', wip: 'In progress', done: 'Complete', signed: 'Signed' }[st as string] || st}${bad ? ` · ${bad} to check` : ''}`;
+  });
+
   // Collapsible groups, remembered (active group always opens)
   let saved: Record<string, boolean> = {};
   try { saved = JSON.parse(store.get('ep-ui-nav-open') || '{}'); } catch { saved = {}; }

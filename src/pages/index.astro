@@ -1,4 +1,10 @@
 ---
-import ModulePage from '../components/ModulePage.astro';
+import AppShell from '../layouts/AppShell.astro';
+import Overview from '../components/Overview.astro';
+import '../styles/v3.css';
 ---
-<ModulePage k="dashboard" />
+<AppShell title="Overview" description="EnginePulse is a browser-based engine and electrical test suite for ships: commissioning, generator load tests, switchboard tests, sea trials and sign-off." pageKey="dashboard">
+  <Overview />
+  <script is:inline src="/js/common.js"></script>
+  <script is:inline src="/js/overview.js"></script>
+</AppShell>

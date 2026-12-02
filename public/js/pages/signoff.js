@@ -139,7 +139,7 @@ function saveSignoff() {
 function finalise() {
   // v2.1: only a surveyor can finalise, with name, date, signature, and every selected test complete
   const u = epUser(), problems = [];
-  if (!u || u.role !== 'surveyor') problems.push('Set your role to Class surveyor under Team & roles on the dashboard.');
+  if (!u || u.role !== 'surveyor') problems.push('Set your role to Class surveyor under Records & data → Team & roles.');
   if (!document.getElementById('so-name')?.value.trim()) problems.push('Enter the surveyor name.');
   if (!document.getElementById('so-date')?.value) problems.push('Enter the survey date.');
   if (!sigPad.hasData() && !EP.load('signoff', {}).sigData) problems.push('Sign in the surveyor signature box.');
@@ -157,7 +157,7 @@ function finalise() {
 function unlockSignoff() {
   // v2.1: surveyor only, with a reason kept in the activity log; signed tests go back to complete
   const u = epUser();
-  if (!u || u.role !== 'surveyor') { epNotice('Only a Class surveyor can unlock a finalised sign-off. Set the role under Team & roles on the dashboard.', 'warn'); return; }
+  if (!u || u.role !== 'surveyor') { epNotice('Only a Class surveyor can unlock a finalised sign-off. Set the role under Records & data → Team & roles.', 'warn'); return; }
   const reason = prompt('Reason for unlocking (kept in the activity log):');
   if (!reason || !reason.trim()) return;
   EP.remove('signoff-locked');

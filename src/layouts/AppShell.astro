@@ -62,10 +62,12 @@ const fullTitle = pageKey === 'dashboard' ? 'EnginePulse — marine engine and e
 
   <div class="shell">
     <aside class="sidebar" aria-label="Pages and tools">
-      <a class:list={['nav-link', { active: pageKey === 'dashboard' }]} href="/" data-label="dashboard project vessel home">Dashboard</a>
+      <a class:list={['nav-link', 'top', { active: pageKey === 'dashboard' }]} href="/" data-label="overview dashboard home progress next steps">Overview</a>
+      <a class:list={['nav-link', 'top', { active: pageKey === 'project' }]} href="/project/" data-label="project set-up vessel engine generator particulars rated">Project set-up</a>
+      <a class:list={['nav-link', 'top', { active: pageKey === 'records' }]} href="/records/" data-label="records data team roles activity log export restore reset backup new project">Records &amp; data</a>
       {groups.map((g) => {
         const live = g.tools;
-        const open = g.section === activeSection;
+        const open = g.section === activeSection || ['Tests', 'Trials', 'Report'].includes(g.section);
         return (
           <div class:list={['group', { open }]} data-group={slug(g.section)}>
             <button class="group-head" type="button" aria-expanded={open ? 'true' : 'false'}>
@@ -75,7 +77,7 @@ const fullTitle = pageKey === 'dashboard' ? 'EnginePulse — marine engine and e
             <div class="group-items">
               {live.map((t) => (
                 <a class:list={['nav-link', 'sub', { active: t.key === pageKey }]} href={t.href} aria-current={t.key === pageKey ? 'page' : undefined}
-                   data-label={`${t.title} ${t.keywords ?? ''}`.toLowerCase()}>{t.title}</a>
+                   data-label={`${t.title} ${t.keywords ?? ''}`.toLowerCase()}><span class="nl">{t.title}</span>{['Tests', 'Trials', 'Report'].includes(t.section) && <span class="nav-st" data-nav-st={t.key}></span>}</a>
               ))}
             </div>
           </div>
@@ -113,7 +115,14 @@ const fullTitle = pageKey === 'dashboard' ? 'EnginePulse — marine engine and e
     .sidebar { position: sticky; top: 61px; flex: 0 0 248px; height: calc(100vh - 61px); overflow-y: auto; padding: 12px 10px 24px; background: var(--card); border-right: 1px solid var(--border); font-size: 13.5px; }
     .nav-link { display: block; padding: 8px 10px; border-radius: var(--r-sm); color: var(--ink-2); }
     .nav-link:hover { background: var(--plate); color: var(--ink); }
-    .nav-link.sub { padding-left: 20px; }
+    .nav-link.sub { padding-left: 20px; display: flex; align-items: center; gap: 8px; }
+    .nav-link.top { font-weight: 600; }
+    .nav-link .nl { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .nav-st { flex: none; display: inline-flex; align-items: center; gap: 5px; font: 600 10.5px var(--font-mono); color: var(--faint); }
+    .nav-st::before { content: ''; width: 7px; height: 7px; border-radius: 50%; border: 1.5px solid var(--border-2); }
+    .nav-st.wip::before { background: var(--warn); border-color: var(--warn); } .nav-st.done::before { background: var(--pass); border-color: var(--pass); }
+    .nav-st.signed::before { background: var(--action); border-color: var(--action); }
+    .nav-st.bad { color: var(--fail); }
     .nav-link.active { background: var(--action-tint); color: var(--action); font-weight: 600; box-shadow: inset 3px 0 0 var(--action); }
     .group-head { width: 100%; display: flex; align-items: center; gap: 8px; margin-top: 6px; padding: 9px 10px 7px; border: 0; border-radius: var(--r-sm); background: none; cursor: pointer; text-align: left;
       font-family: var(--font-mono); font-size: 10.5px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }

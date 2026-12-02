@@ -1,0 +1,16 @@
+---
+import AppShell from '../../layouts/AppShell.astro';
+import DashboardExtras from '../../components/DashboardExtras.astro';
+import '../../styles/legacy.css';
+import '../../styles/v3.css';
+---
+<AppShell title="Records & data" description="EnginePulse records and data: team and roles, responsibility map, module workflow, activity log, export, restore, reset and new project." pageKey="records">
+  <div class="ep">
+    <div class="page-header">
+      <h1 class="page-title">Records &amp; data</h1>
+      <div class="page-sub">Who did what, how a module moves from Pending to Signed, and every export, restore and reset.</div>
+    </div>
+    <DashboardExtras />
+  </div>
+  <script is:inline src="/js/common.js"></script>
+</AppShell>

@@ -57,3 +57,13 @@ Limits follow SOLAS II-1, IACS UR M3 and E13, IMO MSC.137(76), IEEE 43 and ISO 3
 - **Restore** shows what the file holds and asks before replacing anything. A full backup replaces all data on the device; a module file replaces only that module. Restore is refused while the record is locked.
 - **Start a new project**: download the archive, then clear all data and start a fresh activity log. Name, role and theme are kept.
 - Fixes: restoring a backup lost every module status and the active D.G. set (text values were written without JSON encoding). Switching to a D.G. set with no readings left the previous set's readings on screen, and they were then saved into the new set.
+
+## v3 (redesign)
+
+- **Overview** (`/`): vessel heading, overall progress ring, completed / signed / failed / outside-limit counts, a "Next steps" list built from what each module still needs, key results (regulation, blackout-to-power, speed, exhaust deviation, steering, SFOC), a module table with fields filled and OK / FAIL / CHECK counts, and recent activity.
+- **Project set-up** (`/project/`) and **Records & data** (`/records/`: team and roles, responsibility map, workflow diagram, activity log, export, restore, reset, new project) are their own pages.
+- **Module pages**: a sticky bar with status, progress, OK / FAIL / CHECK counts, section tabs and the actions (Procedure & limits, Excel, Print, Mark complete). Sections are collapsible cards that show their own fill count and failures. Checklists use a compact OK / Fail / N/A control with **All OK** per section. Failed rows are red, out-of-limit rows amber, and a summary at the top lists them (click to jump) with what is still needed before Mark complete.
+- **Procedure, limits and diagram** open in a side drawer; on wide screens it stays open beside the form.
+- **Sidebar** shows each module's status and progress.
+- Each module saves a small progress snapshot (`ep-progress-<module>`, per set for the D.G.) that the overview and sidebar read. Stored field names and keys are unchanged.
+- Fix: the D.G. step-load table header (Electrical spanned 5 columns instead of 6, so Result sat over the coolant column).

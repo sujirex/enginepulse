@@ -38,7 +38,7 @@ function epFailCount() {
 /** Problems that stop a module being marked complete (empty list = OK) */
 function epCompleteProblems(mod) {
   const r = EP_RULES[mod] || {}, out = [];
-  if (!epUser()) out.push('Set your name and role on the dashboard first (Team & roles), so the record shows who completed it.');
+  if (!epUser()) out.push('Set your name and role first (Records & data → Team & roles), so the record shows who completed it.');
   if (r.result && !epFilled(r.result)) out.push(r.label + ' is not selected.');
   (r.also || []).forEach(([sel, label]) => { if (!epFilled(sel)) out.push(label + ' is empty.'); });
   if (r.readings && !(EP.load('lt-readings', []) || []).length) out.push('No long-trial readings have been logged.');
@@ -152,7 +152,7 @@ function epUserBanner() {
   const u = epUser();
   const tag = document.querySelector('[data-vessel-tag]');
   if (tag && u) tag.title = `${u.name} · ${EP_ROLES[u.role] || u.role}`;
-  if (!u) epNotice('Entries are not attributed to anyone yet. Set your name and role under <a href="/#team">Team & roles</a> on the dashboard; the activity log then records who did what.', 'info');
+  if (!u) epNotice('Entries are not attributed to anyone yet. Set your name and role under <a href="/records/#team">Records &amp; data → Team &amp; roles</a>; the activity log then records who did what.', 'info');
 }
 
 /* ---------- boot ---------- */
